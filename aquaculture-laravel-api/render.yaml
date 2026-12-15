@@ -18,3 +18,4 @@ services:
         value: Asia/Jakarta
       - key: DB_CONNECTION
         value: sqlite
+

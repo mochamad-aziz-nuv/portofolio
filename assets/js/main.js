@@ -148,7 +148,9 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const projId = btn.getAttribute('data-project');
-      const data = projectDetails[projId];
+      const idData = projectDetails[projId];
+      const enData = window.I18N && window.I18N.lang === 'en' && window.I18N.projectsEn[projId];
+      const data = idData && enData ? Object.assign({}, idData, enData) : idData;
 
       if (data && modalBackdrop) {
         modalTitle.textContent = data.title;
@@ -209,12 +211,16 @@ document.addEventListener('DOMContentLoaded', () => {
   if (waForm) {
     waForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const clientName = document.getElementById('client-name').value.trim() || 'Klien';
-      const clientProject = document.getElementById('client-project').value;
-      const clientBudget = document.getElementById('client-budget').value || 'Sesuai Diskusi';
-      const clientMessage = document.getElementById('client-message').value.trim() || 'Saya ingin mendiskusikan kebutuhan sistem.';
+      const isEn = window.I18N && window.I18N.lang === 'en';
+      const projectSelect = document.getElementById('client-project');
+      const clientName = document.getElementById('client-name').value.trim() || (isEn ? 'Client' : 'Klien');
+      const clientProject = isEn ? projectSelect.options[projectSelect.selectedIndex].text.trim() : projectSelect.value;
+      const clientBudget = document.getElementById('client-budget').value || (isEn ? 'To be discussed' : 'Sesuai Diskusi');
+      const clientMessage = document.getElementById('client-message').value.trim() || (isEn ? 'I would like to discuss my system requirements.' : 'Saya ingin mendiskusikan kebutuhan sistem.');
 
-      const waText = `Halo Mas Mochamad Aziz Noviyanto,%0A%0ASaya *${encodeURIComponent(clientName)}* ingin berdiskusi terkait proyek freelance:%0A%0A📌 *Kategori Proyek:* ${encodeURIComponent(clientProject)}%0A💰 *Estimasi Budget / Timeline:* ${encodeURIComponent(clientBudget)}%0A📝 *Kebutuhan / Detail:*%0A${encodeURIComponent(clientMessage)}%0A%0AApakah ada waktu luang di jam kerja malam (18:00 - 22:00 WIB) untuk kita bahas lebih lanjut? Terima kasih!`;
+      const waText = isEn
+        ? `Hello Mochamad Aziz Noviyanto,%0A%0AI am *${encodeURIComponent(clientName)}* and would like to discuss a freelance project:%0A%0A📌 *Project Category:* ${encodeURIComponent(clientProject)}%0A💰 *Estimated Budget / Timeline:* ${encodeURIComponent(clientBudget)}%0A📝 *Requirements / Details:*%0A${encodeURIComponent(clientMessage)}%0A%0AAre you available during your evening working hours (6:00 PM - 10:00 PM WIB) to discuss this further? Thank you!`
+        : `Halo Mas Mochamad Aziz Noviyanto,%0A%0ASaya *${encodeURIComponent(clientName)}* ingin berdiskusi terkait proyek freelance:%0A%0A📌 *Kategori Proyek:* ${encodeURIComponent(clientProject)}%0A💰 *Estimasi Budget / Timeline:* ${encodeURIComponent(clientBudget)}%0A📝 *Kebutuhan / Detail:*%0A${encodeURIComponent(clientMessage)}%0A%0AApakah ada waktu luang di jam kerja malam (18:00 - 22:00 WIB) untuk kita bahas lebih lanjut? Terima kasih!`;
 
       const waUrl = `https://wa.me/6281335520436?text=${waText}`;
       window.open(waUrl, '_blank');
@@ -231,6 +237,18 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => {
         toast.classList.remove('show');
       }, 2800);
+    }
+  };
+
+  // Used by the inline onclick="copyText(...)" buttons in index.html
+  window.copyText = (text, label) => {
+    const isEn = window.I18N && window.I18N.lang === 'en';
+    const names = { 'Nomor WhatsApp': 'WhatsApp number', 'Nomor Alternatif': 'Alternate number', 'Alamat Email': 'Email address' };
+    const done = () => showToast(isEn ? `${names[label] || label} copied` : `${label} berhasil disalin`);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      done();
     }
   };
 });
