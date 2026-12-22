@@ -173,13 +173,21 @@ document.addEventListener('DOMContentLoaded', () => {
           </li>`
         ).join('');
 
-        // Show/hide live demo button for Nagrofaqua
+        // Show/hide live demo & API docs buttons for Nagrofaqua
         const modalDemoLink = document.getElementById('modal-demo-link');
+        const modalApiLink = document.getElementById('modal-api-link');
         if (modalDemoLink) {
           if (projId === 'nagrofaqua') {
             modalDemoLink.classList.remove('hidden');
           } else {
             modalDemoLink.classList.add('hidden');
+          }
+        }
+        if (modalApiLink) {
+          if (projId === 'nagrofaqua') {
+            modalApiLink.classList.remove('hidden');
+          } else {
+            modalApiLink.classList.add('hidden');
           }
         }
 

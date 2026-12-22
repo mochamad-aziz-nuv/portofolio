@@ -1,0 +1,2119 @@
+{
+  "info": {
+    "_postman_id": "a7c8e9f0-4b3a-4e1d-9c2b-8f1a2b3c4d5e",
+    "name": "AquaSmart ERP — Aquaculture Management Backend API",
+    "description": "# AquaSmart ERP — RESTful Backend API Documentation\n\n**Author:** Mochamad Aziz Noviyanto (Full-Stack Laravel & Flutter Developer)\n\nKoleksi dokumentasi API ini merepresentasikan arsitektur backend sistem ERP Manajemen Tambak Udang Terpadu (**55+ total endpoints dalam 8 modul operasional**), yang dirancang untuk melayani aplikasi mobile lapangan (**Flutter Android/iOS**) dan dashboard manajemen pusat.\n\n### 🔒 Catatan Sanitasi & Keamanan Data (NDA Safe)\nSeluruh domain produksi klien, kredensial, dan data operasional sensitif pada koleksi ini telah disanitasi menggunakan environment variable `{{base_url}}` dan sampel data budidaya simulasi.\n\n### 🔑 Otentikasi\nGunakan endpoint `POST {{base_url}}/login` untuk mendapatkan token, lalu simpan ke variabel koleksi `{{access_token}}`. Seluruh endpoint terproteksi menggunakan header `Authorization: Bearer {{access_token}}`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.aquasmart-erp.demo/api",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "24|aquasmart_sanctum_demo_9f8e7d6c5b4a3210",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Authentication & Multi-Location RBAC",
+      "description": "Otentikasi berbasis Bearer Token dengan dukungan Multi-Site Role-Based Access Control (Admin Pusat lintas lokasi vs Teknisi/Asisten Petak) serta alur verifikasi registrasi petugas baru.",
+      "item": [
+        {
+          "name": "Multi-Step Login (Teknisi & Admin Pusat)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Otentikasi pengguna dengan deteksi otomatis level akses. Teknisi lapangan langsung memperoleh Bearer Token & daftar petak tugas, sedangkan Admin Pusat menerima step `choose_location` untuk memilih site tambak aktif.\n\n**Catatan Arsitektur Backend:**\nMenerapkan state-aware authentication: mengecek role user (`AP` vs `T`/`AS`). Jika Admin Pusat belum memilih cabang tambak (`id_lokasi`), API mengembalikan daftar lokasi yang diizinkan tanpa menerbitkan full-scoped session terlebih dahulu.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"teknisi_sidoarjo\",\n  \"password\": \"PasswordDemo123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Login Langsung (Teknisi / Asisten Petak)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "Otentikasi pengguna dengan deteksi otomatis level akses. Teknisi lapangan langsung memperoleh Bearer Token & daftar petak tugas, sedangkan Admin Pusat menerima step `choose_location` untuk memilih site tambak aktif.\n\n**Catatan Arsitektur Backend:**\nMenerapkan state-aware authentication: mengecek role user (`AP` vs `T`/`AS`). Jika Admin Pusat belum memilih cabang tambak (`id_lokasi`), API mengembalikan daftar lokasi yang diizinkan tanpa menerbitkan full-scoped session terlebih dahulu.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"teknisi_sidoarjo\",\n  \"password\": \"PasswordDemo123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"step\": \"authenticated\",\n  \"token\": \"24|aquasmart_sanctum_demo_9f8e7d6c5b4a3210\",\n  \"user\": {\n    \"no_user\": \"USR-014\",\n    \"username\": \"teknisi_sidoarjo\",\n    \"nama_lengkap\": \"Rizky Pratama\",\n    \"no_level\": \"T\",\n    \"jabatan\": \"Teknisi Kualitas Air & Pakan\",\n    \"id_lokasi\": \"LOK-SDA-01\",\n    \"nama_lokasi\": \"AquaSmart Farm — Blok Delta Sidoarjo\"\n  },\n  \"petak_list_teknisi_asisten\": [\n    {\n      \"id_petak\": \"PTK-A01\",\n      \"nama_petak\": \"Petak A1\",\n      \"siklus_aktif\": \"3\"\n    },\n    {\n      \"id_petak\": \"PTK-A02\",\n      \"nama_petak\": \"Petak A2\",\n      \"siklus_aktif\": \"3\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "200 OK — Step Pilih Lokasi (Admin Pusat / Multi-Site)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "Otentikasi pengguna dengan deteksi otomatis level akses. Teknisi lapangan langsung memperoleh Bearer Token & daftar petak tugas, sedangkan Admin Pusat menerima step `choose_location` untuk memilih site tambak aktif.\n\n**Catatan Arsitektur Backend:**\nMenerapkan state-aware authentication: mengecek role user (`AP` vs `T`/`AS`). Jika Admin Pusat belum memilih cabang tambak (`id_lokasi`), API mengembalikan daftar lokasi yang diizinkan tanpa menerbitkan full-scoped session terlebih dahulu.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"teknisi_sidoarjo\",\n  \"password\": \"PasswordDemo123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"step\": \"choose_location\",\n  \"message\": \"Silakan pilih lokasi tambak operasional\",\n  \"user\": {\n    \"no_user\": \"USR-001\",\n    \"username\": \"admin_pusat\",\n    \"nama_lengkap\": \"Budi Santoso\",\n    \"no_level\": \"AP\"\n  },\n  \"lokasi\": [\n    {\n      \"id_lokasi\": \"LOK-SDA-01\",\n      \"nama_lokasi\": \"AquaSmart Farm — Blok Delta Sidoarjo\",\n      \"jumlah_petak\": 12\n    },\n    {\n      \"id_lokasi\": \"LOK-BWI-02\",\n      \"nama_lokasi\": \"AquaSmart Farm — Blok Pesisir Banyuwangi\",\n      \"jumlah_petak\": 18\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized — Kredensial Salah",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "Otentikasi pengguna dengan deteksi otomatis level akses. Teknisi lapangan langsung memperoleh Bearer Token & daftar petak tugas, sedangkan Admin Pusat menerima step `choose_location` untuk memilih site tambak aktif.\n\n**Catatan Arsitektur Backend:**\nMenerapkan state-aware authentication: mengecek role user (`AP` vs `T`/`AS`). Jika Admin Pusat belum memilih cabang tambak (`id_lokasi`), API mengembalikan daftar lokasi yang diizinkan tanpa menerbitkan full-scoped session terlebih dahulu.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"teknisi_sidoarjo\",\n  \"password\": \"PasswordDemo123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Username atau password tidak sesuai.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daftar Akun Menunggu Verifikasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/menungguVerifikasi?id_lokasi=LOK-SDA-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "menungguVerifikasi"
+              ],
+              "query": [
+                {
+                  "key": "id_lokasi",
+                  "value": "LOK-SDA-01",
+                  "description": "[Required] ID lokasi/site tambak"
+                }
+              ]
+            },
+            "description": "Mengambil daftar registrasi staf lapangan baru pada suatu lokasi tambak yang menunggu persetujuan Admin Pusat sebelum bisa mengakses data operasional.\n\n**Catatan Arsitektur Backend:**\nMemastikan akun baru dari endpoint `/register` berstatus `pending` secara default dan terisolasi per `id_lokasi` untuk mencegah kebocoran data internal tambak."
+          },
+          "response": [
+            {
+              "name": "200 OK — Daftar User Pending",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/menungguVerifikasi?id_lokasi=LOK-SDA-01",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "menungguVerifikasi"
+                  ],
+                  "query": [
+                    {
+                      "key": "id_lokasi",
+                      "value": "LOK-SDA-01",
+                      "description": "[Required] ID lokasi/site tambak"
+                    }
+                  ]
+                },
+                "description": "Mengambil daftar registrasi staf lapangan baru pada suatu lokasi tambak yang menunggu persetujuan Admin Pusat sebelum bisa mengakses data operasional.\n\n**Catatan Arsitektur Backend:**\nMemastikan akun baru dari endpoint `/register` berstatus `pending` secara default dan terisolasi per `id_lokasi` untuk mencegah kebocoran data internal tambak."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": [\n    {\n      \"no_user\": \"USR-029\",\n      \"nama_lengkap\": \"Dimas Saputra\",\n      \"username\": \"dimas_lab\",\n      \"posisi_diajukan\": \"Analis Lab Air\",\n      \"id_lokasi\": \"LOK-SDA-01\",\n      \"tanggal_daftar\": \"2025-02-10 08:45:00\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approval & Assignment Petak Petugas Baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/verifikasiUserBaru",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "verifikasiUserBaru"
+              ]
+            },
+            "description": "Menyetujui akun petugas baru sekaligus menetapkan role (`no_level`) dan hak akses spesifik petak kolam yang boleh diinput oleh petugas tersebut.\n\n**Catatan Arsitektur Backend:**\nMenggunakan database transaction untuk mengaktifkan status user sekaligus menyisipkan mapping relasi `user_petak_access` secara atomik.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_user\": \"USR-029\",\n  \"status_verifikasi\": \"approved\",\n  \"no_level\": \"T\",\n  \"id_lokasi\": \"LOK-SDA-01\",\n  \"assigned_petak\": [\n    \"PTK-A01\",\n    \"PTK-A02\",\n    \"PTK-B01\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Verifikasi Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/verifikasiUserBaru",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "verifikasiUserBaru"
+                  ]
+                },
+                "description": "Menyetujui akun petugas baru sekaligus menetapkan role (`no_level`) dan hak akses spesifik petak kolam yang boleh diinput oleh petugas tersebut.\n\n**Catatan Arsitektur Backend:**\nMenggunakan database transaction untuk mengaktifkan status user sekaligus menyisipkan mapping relasi `user_petak_access` secara atomik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_user\": \"USR-029\",\n  \"status_verifikasi\": \"approved\",\n  \"no_level\": \"T\",\n  \"id_lokasi\": \"LOK-SDA-01\",\n  \"assigned_petak\": [\n    \"PTK-A01\",\n    \"PTK-A02\",\n    \"PTK-B01\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Akun petugas berhasil diverifikasi dan hak akses 3 petak telah diaktifkan.\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Petak Kosong",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/verifikasiUserBaru",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "verifikasiUserBaru"
+                  ]
+                },
+                "description": "Menyetujui akun petugas baru sekaligus menetapkan role (`no_level`) dan hak akses spesifik petak kolam yang boleh diinput oleh petugas tersebut.\n\n**Catatan Arsitektur Backend:**\nMenggunakan database transaction untuk mengaktifkan status user sekaligus menyisipkan mapping relasi `user_petak_access` secara atomik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_user\": \"USR-029\",\n  \"status_verifikasi\": \"approved\",\n  \"no_level\": \"T\",\n  \"id_lokasi\": \"LOK-SDA-01\",\n  \"assigned_petak\": [\n    \"PTK-A01\",\n    \"PTK-A02\",\n    \"PTK-B01\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Validasi gagal: Teknisi lapangan wajib memiliki minimal 1 petak tugas.\",\n  \"errors\": {\n    \"assigned_petak\": [\n      \"Minimal pilih 1 petak kolam untuk teknisi.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Manajemen Petak & Siklus Budidaya",
+      "description": "Pengelolaan master petak kolam tambak, ringkasan KPI site lokasi, detail spesifikasi konstruksi kolam, dan riwayat siklus budidaya udang Vaname.",
+      "item": [
+        {
+          "name": "Ringkasan Total & Status Petak per Lokasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-petak/totalPetakLokasi?id_lokasi=LOK-SDA-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-petak",
+                "totalPetakLokasi"
+              ],
+              "query": [
+                {
+                  "key": "id_lokasi",
+                  "value": "LOK-SDA-01",
+                  "description": "[Required] ID site lokasi tambak"
+                }
+              ]
+            },
+            "description": "Mengambil ringkasan jumlah petak aktif, petak persiapan/maintenance, rata-rata DOC berjalan, serta daftar status cepat seluruh petak pada satu site tambak.\n\n**Catatan Arsitektur Backend:**\nSatu agregasi query terindeks (`GROUP BY status_siklus`) untuk merender grid dashboard utama aplikasi mobile dalam 1 kali HTTP round-trip."
+          },
+          "response": [
+            {
+              "name": "200 OK — Dashboard Petak Lokasi",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-petak/totalPetakLokasi?id_lokasi=LOK-SDA-01",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-petak",
+                    "totalPetakLokasi"
+                  ],
+                  "query": [
+                    {
+                      "key": "id_lokasi",
+                      "value": "LOK-SDA-01",
+                      "description": "[Required] ID site lokasi tambak"
+                    }
+                  ]
+                },
+                "description": "Mengambil ringkasan jumlah petak aktif, petak persiapan/maintenance, rata-rata DOC berjalan, serta daftar status cepat seluruh petak pada satu site tambak.\n\n**Catatan Arsitektur Backend:**\nSatu agregasi query terindeks (`GROUP BY status_siklus`) untuk merender grid dashboard utama aplikasi mobile dalam 1 kali HTTP round-trip."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"summary\": {\n    \"id_lokasi\": \"LOK-SDA-01\",\n    \"nama_lokasi\": \"AquaSmart Farm — Blok Delta Sidoarjo\",\n    \"total_petak\": 12,\n    \"petak_aktif\": 10,\n    \"petak_persiapan\": 2,\n    \"estimasi_biomassa_ton\": 18.45\n  },\n  \"petak_grid\": [\n    {\n      \"id_petak\": \"PTK-A01\",\n      \"nama_petak\": \"Petak A1\",\n      \"siklus\": \"3\",\n      \"doc\": 64,\n      \"status\": \"Aktif\",\n      \"kondisi_air\": \"Optimal\"\n    },\n    {\n      \"id_petak\": \"PTK-A02\",\n      \"nama_petak\": \"Petak A2\",\n      \"siklus\": \"3\",\n      \"doc\": 64,\n      \"status\": \"Aktif\",\n      \"kondisi_air\": \"Perhatian\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detail Spesifikasi Petak & Riwayat Siklus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-petak/getInformasiPetak?id_lokasi=LOK-SDA-01&id_petak=PTK-A01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-petak",
+                "getInformasiPetak"
+              ],
+              "query": [
+                {
+                  "key": "id_lokasi",
+                  "value": "LOK-SDA-01",
+                  "description": "[Required] ID site lokasi tambak"
+                },
+                {
+                  "key": "id_petak",
+                  "value": "PTK-A01",
+                  "description": "[Required] ID unik petak kolam"
+                }
+              ]
+            },
+            "description": "Menampilkan profil teknis petak (luas m², kedalaman, jenis konstruksi HDPE/beton, jumlah kincir, padat tebar benih) untuk kartu informasi petak di Flutter.\n\n**Catatan Arsitektur Backend:**\nMengembalikan pasangan key-value berstruktur `label` & `value` dinamis sehingga perubahan atribut teknis kolam di masa depan tidak memerlukan update rilis APK baru di Play Store."
+          },
+          "response": [
+            {
+              "name": "200 OK — Detail Petak",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-petak/getInformasiPetak?id_lokasi=LOK-SDA-01&id_petak=PTK-A01",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-petak",
+                    "getInformasiPetak"
+                  ],
+                  "query": [
+                    {
+                      "key": "id_lokasi",
+                      "value": "LOK-SDA-01",
+                      "description": "[Required] ID site lokasi tambak"
+                    },
+                    {
+                      "key": "id_petak",
+                      "value": "PTK-A01",
+                      "description": "[Required] ID unik petak kolam"
+                    }
+                  ]
+                },
+                "description": "Menampilkan profil teknis petak (luas m², kedalaman, jenis konstruksi HDPE/beton, jumlah kincir, padat tebar benih) untuk kartu informasi petak di Flutter.\n\n**Catatan Arsitektur Backend:**\nMengembalikan pasangan key-value berstruktur `label` & `value` dinamis sehingga perubahan atribut teknis kolam di masa depan tidak memerlukan update rilis APK baru di Play Store."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"petak\": [\n    {\n      \"label\": \"Nama Petak\",\n      \"value\": \"Petak A1 (Blok Utara)\"\n    },\n    {\n      \"label\": \"Jenis Konstruksi\",\n      \"value\": \"Full HDPE Geomembrane 0.75mm\"\n    },\n    {\n      \"label\": \"Luas Kolam\",\n      \"value\": \"2.500 m²\"\n    },\n    {\n      \"label\": \"Siklus Aktif\",\n      \"value\": \"Siklus Ke-3 (2025)\"\n    },\n    {\n      \"label\": \"Tanggal Tebar Benih\",\n      \"value\": \"18 Desember 2024\"\n    },\n    {\n      \"label\": \"Populasi Tebar Awal\",\n      \"value\": \"275.000 Ekor (Padat Tebar 110/m²)\"\n    },\n    {\n      \"label\": \"Asal Hatchery Benur\",\n      \"value\": \"Hatchery Prima Vaname F1\"\n    },\n    {\n      \"label\": \"Jumlah Kincir Air\",\n      \"value\": \"8 Unit (1 HP)\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Laboratorium Kualitas Air & Grafik Tren",
+      "description": "Pencatatan dan analitik parameter kualitas air harian: Fisika (DO malam/siang, suhu, pH, salinitas, kecerahan), Kimia (NH4, NO2, NO3, PO4, Alkalinitas, TOM), Biologi (Plankton), serta agregasi grafik tren.",
+      "item": [
+        {
+          "name": "Simpan Pengukuran Air Fisika (Pagi / Siang / Malam)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-kualitas-air/simpanKualitasAirFisika",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-kualitas-air",
+                "simpanKualitasAirFisika"
+              ]
+            },
+            "description": "Menyimpan log lapangan parameter fisika air kolam per DOC mencakup Salinitas, Suhu, pH, Dissolved Oxygen (DO siang & malam), Tinggi Air, Kecerahan, Warna Air, dan Cuaca.\n\n**Catatan Arsitektur Backend:**\nMemvalidasi range biologis (misal pH 0–14, DO >= 0) dan otomatis menandai flag peringatan dini apabila DO malam turun di bawah ambang kritis 4.0 mg/L.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_user\": \"USR-014\",\n  \"id_petak_kualitas_air_fisika\": \"PTK-A01\",\n  \"nama_petak_kualitas_air_fisika\": \"Petak A1\",\n  \"tanggal_kualitas_air_fisika\": \"2025-02-20\",\n  \"doc_kualitas_air_fisika\": \"64\",\n  \"cycle_kualitas_air_fisika\": \"3\",\n  \"salinitas_pagi_kualitas_air_fisika\": \"26.5\",\n  \"salinitas_siang_kualitas_air_fisika\": \"27.0\",\n  \"suhu_pagi_kualitas_air_fisika\": \"28.4\",\n  \"suhu_siang_kualitas_air_fisika\": \"30.1\",\n  \"ph_pagi_kualitas_air_fisika\": \"7.85\",\n  \"ph_siang_kualitas_air_fisika\": \"8.15\",\n  \"do_siang_kualitas_air_fisika\": \"6.20\",\n  \"do_malam_kualitas_air_fisika\": \"4.85\",\n  \"tinggi_air_pagi_kualitas_air_fisika\": \"135\",\n  \"tinggi_air_siang_kualitas_air_fisika\": \"135\",\n  \"kecerahan_pagi_kualitas_air_fisika\": \"35\",\n  \"kecerahan_siang_kualitas_air_fisika\": \"32\",\n  \"warna_air_pagi_kualitas_air_fisika\": \"HIJAU_COKLAT\",\n  \"warna_air_siang_kualitas_air_fisika\": \"HIJAU_COKLAT\",\n  \"cuaca_pagi_kualitas_air_fisika\": \"CERAH\",\n  \"cuaca_siang_kualitas_air_fisika\": \"BERAWAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Data Fisika Tersimpan",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-kualitas-air/simpanKualitasAirFisika",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-kualitas-air",
+                    "simpanKualitasAirFisika"
+                  ]
+                },
+                "description": "Menyimpan log lapangan parameter fisika air kolam per DOC mencakup Salinitas, Suhu, pH, Dissolved Oxygen (DO siang & malam), Tinggi Air, Kecerahan, Warna Air, dan Cuaca.\n\n**Catatan Arsitektur Backend:**\nMemvalidasi range biologis (misal pH 0–14, DO >= 0) dan otomatis menandai flag peringatan dini apabila DO malam turun di bawah ambang kritis 4.0 mg/L.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_user\": \"USR-014\",\n  \"id_petak_kualitas_air_fisika\": \"PTK-A01\",\n  \"nama_petak_kualitas_air_fisika\": \"Petak A1\",\n  \"tanggal_kualitas_air_fisika\": \"2025-02-20\",\n  \"doc_kualitas_air_fisika\": \"64\",\n  \"cycle_kualitas_air_fisika\": \"3\",\n  \"salinitas_pagi_kualitas_air_fisika\": \"26.5\",\n  \"salinitas_siang_kualitas_air_fisika\": \"27.0\",\n  \"suhu_pagi_kualitas_air_fisika\": \"28.4\",\n  \"suhu_siang_kualitas_air_fisika\": \"30.1\",\n  \"ph_pagi_kualitas_air_fisika\": \"7.85\",\n  \"ph_siang_kualitas_air_fisika\": \"8.15\",\n  \"do_siang_kualitas_air_fisika\": \"6.20\",\n  \"do_malam_kualitas_air_fisika\": \"4.85\",\n  \"tinggi_air_pagi_kualitas_air_fisika\": \"135\",\n  \"tinggi_air_siang_kualitas_air_fisika\": \"135\",\n  \"kecerahan_pagi_kualitas_air_fisika\": \"35\",\n  \"kecerahan_siang_kualitas_air_fisika\": \"32\",\n  \"warna_air_pagi_kualitas_air_fisika\": \"HIJAU_COKLAT\",\n  \"warna_air_siang_kualitas_air_fisika\": \"HIJAU_COKLAT\",\n  \"cuaca_pagi_kualitas_air_fisika\": \"CERAH\",\n  \"cuaca_siang_kualitas_air_fisika\": \"BERAWAN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Data kualitas air fisika Petak A1 (DOC 64) berhasil disimpan.\",\n  \"data\": {\n    \"no_data_fisika\": \"FIS-20250220-001\",\n    \"evaluasi_status\": \"OPTIMAL\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Simpan Hasil Uji Laboratorium Kimia Air",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-kualitas-air/simpanKualitasAirKimia",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-kualitas-air",
+                "simpanKualitasAirKimia"
+              ]
+            },
+            "description": "Menyimpan parameter kimia air hasil uji laboratorium tambak: Amonium (NH4), Nitrit (NO2), Nitrat (NO3), Fosfat (PO4) sesi pagi & siang, serta Alkalinitas dan Total Organic Matter (TOM).\n\n**Catatan Arsitektur Backend:**\nMencegah duplikasi input tanggal & siklus yang sama pada petak yang sama melalui composite unique constraint check (`id_petak`, `cycle`, `tanggal`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_user\": \"USR-014\",\n  \"id_petak_kualitas_air_kimia\": \"PTK-A01\",\n  \"nama_petak_kualitas_air_kimia\": \"Petak A1\",\n  \"tanggal_kualitas_air_kimia\": \"2025-02-20\",\n  \"doc_kualitas_air_kimia\": \"64\",\n  \"cycle_kualitas_air_kimia\": \"3\",\n  \"alkalinitas_kualitas_air_kimia\": \"142\",\n  \"tom_kualitas_air_kimia\": \"68.5\",\n  \"nh4_pagi_kualitas_air_kimia\": \"0.04\",\n  \"nh4_siang_kualitas_air_kimia\": \"0.05\",\n  \"no2_pagi_kualitas_air_kimia\": \"0.12\",\n  \"no2_siang_kualitas_air_kimia\": \"0.15\",\n  \"no3_pagi_kualitas_air_kimia\": \"4.20\",\n  \"no3_siang_kualitas_air_kimia\": \"4.50\",\n  \"po4_pagi_kualitas_air_kimia\": \"0.35\",\n  \"po4_siang_kualitas_air_kimia\": \"0.38\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Data Kimia Tersimpan",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-kualitas-air/simpanKualitasAirKimia",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-kualitas-air",
+                    "simpanKualitasAirKimia"
+                  ]
+                },
+                "description": "Menyimpan parameter kimia air hasil uji laboratorium tambak: Amonium (NH4), Nitrit (NO2), Nitrat (NO3), Fosfat (PO4) sesi pagi & siang, serta Alkalinitas dan Total Organic Matter (TOM).\n\n**Catatan Arsitektur Backend:**\nMencegah duplikasi input tanggal & siklus yang sama pada petak yang sama melalui composite unique constraint check (`id_petak`, `cycle`, `tanggal`).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_user\": \"USR-014\",\n  \"id_petak_kualitas_air_kimia\": \"PTK-A01\",\n  \"nama_petak_kualitas_air_kimia\": \"Petak A1\",\n  \"tanggal_kualitas_air_kimia\": \"2025-02-20\",\n  \"doc_kualitas_air_kimia\": \"64\",\n  \"cycle_kualitas_air_kimia\": \"3\",\n  \"alkalinitas_kualitas_air_kimia\": \"142\",\n  \"tom_kualitas_air_kimia\": \"68.5\",\n  \"nh4_pagi_kualitas_air_kimia\": \"0.04\",\n  \"nh4_siang_kualitas_air_kimia\": \"0.05\",\n  \"no2_pagi_kualitas_air_kimia\": \"0.12\",\n  \"no2_siang_kualitas_air_kimia\": \"0.15\",\n  \"no3_pagi_kualitas_air_kimia\": \"4.20\",\n  \"no3_siang_kualitas_air_kimia\": \"4.50\",\n  \"po4_pagi_kualitas_air_kimia\": \"0.35\",\n  \"po4_siang_kualitas_air_kimia\": \"0.38\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Data laboratorium kimia air berhasil disimpan.\",\n  \"data\": {\n    \"no_data_kimia\": \"KIM-20250220-008\",\n    \"flag_amonia\": \"AMAN\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Duplikasi Tanggal / Format Salah",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-kualitas-air/simpanKualitasAirKimia",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-kualitas-air",
+                    "simpanKualitasAirKimia"
+                  ]
+                },
+                "description": "Menyimpan parameter kimia air hasil uji laboratorium tambak: Amonium (NH4), Nitrit (NO2), Nitrat (NO3), Fosfat (PO4) sesi pagi & siang, serta Alkalinitas dan Total Organic Matter (TOM).\n\n**Catatan Arsitektur Backend:**\nMencegah duplikasi input tanggal & siklus yang sama pada petak yang sama melalui composite unique constraint check (`id_petak`, `cycle`, `tanggal`).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_user\": \"USR-014\",\n  \"id_petak_kualitas_air_kimia\": \"PTK-A01\",\n  \"nama_petak_kualitas_air_kimia\": \"Petak A1\",\n  \"tanggal_kualitas_air_kimia\": \"2025-02-20\",\n  \"doc_kualitas_air_kimia\": \"64\",\n  \"cycle_kualitas_air_kimia\": \"3\",\n  \"alkalinitas_kualitas_air_kimia\": \"142\",\n  \"tom_kualitas_air_kimia\": \"68.5\",\n  \"nh4_pagi_kualitas_air_kimia\": \"0.04\",\n  \"nh4_siang_kualitas_air_kimia\": \"0.05\",\n  \"no2_pagi_kualitas_air_kimia\": \"0.12\",\n  \"no2_siang_kualitas_air_kimia\": \"0.15\",\n  \"no3_pagi_kualitas_air_kimia\": \"4.20\",\n  \"no3_siang_kualitas_air_kimia\": \"4.50\",\n  \"po4_pagi_kualitas_air_kimia\": \"0.35\",\n  \"po4_siang_kualitas_air_kimia\": \"0.38\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Data kimia untuk Petak A1 pada tanggal 2025-02-20 sudah tercatat. Gunakan fitur Update jika ingin merevisi hasil lab.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Agregasi Time-Series Grafik Kualitas Air",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-kualitas-air/getDataGrafikAir?id_petak=PTK-A01&nama_petak=Petak A1&siklus_petak=3&tipedataair=kimia&parameter=nh4_pagi,no2_pagi,alkalinitas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-kualitas-air",
+                "getDataGrafikAir"
+              ],
+              "query": [
+                {
+                  "key": "id_petak",
+                  "value": "PTK-A01",
+                  "description": "[Required] ID petak kolam"
+                },
+                {
+                  "key": "nama_petak",
+                  "value": "Petak A1",
+                  "description": "[Required] Nama petak"
+                },
+                {
+                  "key": "siklus_petak",
+                  "value": "3",
+                  "description": "[Required] Nomor siklus budidaya"
+                },
+                {
+                  "key": "tipedataair",
+                  "value": "kimia",
+                  "description": "[Required] Kategori parameter: `fisika`, `kimia`, atau `biologi`"
+                },
+                {
+                  "key": "parameter",
+                  "value": "nh4_pagi,no2_pagi,alkalinitas",
+                  "description": "[Required] Daftar kode parameter dipisahkan koma"
+                }
+              ]
+            },
+            "description": "Menyajikan dataset time-series multi-parameter sepanjang 1 siklus penuh (DOC 1 s/d berjalan) lengkap dengan garis batas aman minimum & maksimum untuk dirender menjadi grafik interaktif di mobile.\n\n**Catatan Arsitektur Backend:**\nMenggunakan optimasi raw SQL projection dengan composite index `(id_petak, siklus_petak, tanggal)` sehingga penarikan 90+ titik data multi-parameter tetap di bawah 50ms."
+          },
+          "response": [
+            {
+              "name": "200 OK — Time-Series Chart Dataset",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-kualitas-air/getDataGrafikAir?id_petak=PTK-A01&nama_petak=Petak A1&siklus_petak=3&tipedataair=kimia&parameter=nh4_pagi,no2_pagi,alkalinitas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-kualitas-air",
+                    "getDataGrafikAir"
+                  ],
+                  "query": [
+                    {
+                      "key": "id_petak",
+                      "value": "PTK-A01",
+                      "description": "[Required] ID petak kolam"
+                    },
+                    {
+                      "key": "nama_petak",
+                      "value": "Petak A1",
+                      "description": "[Required] Nama petak"
+                    },
+                    {
+                      "key": "siklus_petak",
+                      "value": "3",
+                      "description": "[Required] Nomor siklus budidaya"
+                    },
+                    {
+                      "key": "tipedataair",
+                      "value": "kimia",
+                      "description": "[Required] Kategori parameter: `fisika`, `kimia`, atau `biologi`"
+                    },
+                    {
+                      "key": "parameter",
+                      "value": "nh4_pagi,no2_pagi,alkalinitas",
+                      "description": "[Required] Daftar kode parameter dipisahkan koma"
+                    }
+                  ]
+                },
+                "description": "Menyajikan dataset time-series multi-parameter sepanjang 1 siklus penuh (DOC 1 s/d berjalan) lengkap dengan garis batas aman minimum & maksimum untuk dirender menjadi grafik interaktif di mobile.\n\n**Catatan Arsitektur Backend:**\nMenggunakan optimasi raw SQL projection dengan composite index `(id_petak, siklus_petak, tanggal)` sehingga penarikan 90+ titik data multi-parameter tetap di bawah 50ms."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"meta\": {\n    \"id_petak\": \"PTK-A01\",\n    \"siklus\": 3,\n    \"kategori\": \"kimia\"\n  },\n  \"labels_doc\": [\n    \"DOC 58\",\n    \"DOC 60\",\n    \"DOC 62\",\n    \"DOC 64\"\n  ],\n  \"thresholds\": {\n    \"nh4_pagi\": {\n      \"max_safe\": 0.1,\n      \"unit\": \"mg/L\"\n    },\n    \"no2_pagi\": {\n      \"max_safe\": 0.5,\n      \"unit\": \"mg/L\"\n    }\n  },\n  \"series\": [\n    {\n      \"key\": \"nh4_pagi\",\n      \"label\": \"NH4 Pagi (mg/L)\",\n      \"values\": [\n        0.03,\n        0.04,\n        0.06,\n        0.04\n      ]\n    },\n    {\n      \"key\": \"no2_pagi\",\n      \"label\": \"NO2 Pagi (mg/L)\",\n      \"values\": [\n        0.09,\n        0.11,\n        0.14,\n        0.12\n      ]\n    },\n    {\n      \"key\": \"alkalinitas\",\n      \"label\": \"Alkalinitas (ppm)\",\n      \"values\": [\n        138,\n        140,\n        136,\n        142\n      ]\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Engine Analisa & Rekomendasi Treatment",
+      "description": "Mesin analisa kelengkapan parameter air harian dan penyusunan rencana tindakan korektif (Chemical, Biological, Physical Treatment & Feeding Mixture).",
+      "item": [
+        {
+          "name": "Validasi & Analisa Kelengkapan Data Air sebelum Treatment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-petak/getDataAirPetakTreatment?id_petak=PTK-A01&nama_petak=Petak A1&id_lokasi=LOK-SDA-01&tgl_treatment=2025-02-20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-petak",
+                "getDataAirPetakTreatment"
+              ],
+              "query": [
+                {
+                  "key": "id_petak",
+                  "value": "PTK-A01",
+                  "description": "[Required] ID petak kolam"
+                },
+                {
+                  "key": "nama_petak",
+                  "value": "Petak A1",
+                  "description": "[Required] Nama petak"
+                },
+                {
+                  "key": "id_lokasi",
+                  "value": "LOK-SDA-01",
+                  "description": "[Required] ID lokasi tambak"
+                },
+                {
+                  "key": "tgl_treatment",
+                  "value": "2025-02-20",
+                  "description": "[Required] Tanggal analisa (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "Memeriksa apakah seluruh data lab (Fisika, Kimia, Biologi) pada tanggal target sudah lengkap sebelum sistem menghasilkan diagnosis & draf rekomendasi treatment kolam.\n\n**Catatan Arsitektur Backend:**\nMengembalikan tri-state status (`true` lengkap, `'partial'` beserta array `missing` parameter yang belum diinput teknisi, atau `false`), memudahkan UI Flutter menampilkan banner peringatan presisi."
+          },
+          "response": [
+            {
+              "name": "200 OK — Data Lengkap & Rekomendasi Siap",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-petak/getDataAirPetakTreatment?id_petak=PTK-A01&nama_petak=Petak A1&id_lokasi=LOK-SDA-01&tgl_treatment=2025-02-20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-petak",
+                    "getDataAirPetakTreatment"
+                  ],
+                  "query": [
+                    {
+                      "key": "id_petak",
+                      "value": "PTK-A01",
+                      "description": "[Required] ID petak kolam"
+                    },
+                    {
+                      "key": "nama_petak",
+                      "value": "Petak A1",
+                      "description": "[Required] Nama petak"
+                    },
+                    {
+                      "key": "id_lokasi",
+                      "value": "LOK-SDA-01",
+                      "description": "[Required] ID lokasi tambak"
+                    },
+                    {
+                      "key": "tgl_treatment",
+                      "value": "2025-02-20",
+                      "description": "[Required] Tanggal analisa (YYYY-MM-DD)"
+                    }
+                  ]
+                },
+                "description": "Memeriksa apakah seluruh data lab (Fisika, Kimia, Biologi) pada tanggal target sudah lengkap sebelum sistem menghasilkan diagnosis & draf rekomendasi treatment kolam.\n\n**Catatan Arsitektur Backend:**\nMengembalikan tri-state status (`true` lengkap, `'partial'` beserta array `missing` parameter yang belum diinput teknisi, atau `false`), memudahkan UI Flutter menampilkan banner peringatan presisi."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Seluruh parameter Fisika, Kimia, dan Plankton lengkap. Rekomendasi treatment siap ditinjau.\",\n  \"data\": {\n    \"chemical_treatment\": [\n      {\n        \"nama_bahan\": \"Kapur Dolomit\",\n        \"dosis\": \"15 ppm (37.5 Kg)\",\n        \"waktu_aplikasi\": \"20:00 WIB\",\n        \"catatan\": \"Stabilisasi alkalinitas malam\"\n      }\n    ],\n    \"biological_treatment\": [\n      {\n        \"nama_bahan\": \"Probiotik Bacillus sp.\",\n        \"dosis\": \"2 ppm (5 Liter)\",\n        \"waktu_aplikasi\": \"09:00 WIB\",\n        \"catatan\": \"Fermentasi molase 24 jam\"\n      }\n    ],\n    \"physical_treatment\": [\n      {\n        \"tindakan\": \"Sifon Dasar Sentral & Pergantian Air 10%\",\n        \"target\": \"Menurunkan TOM < 65 ppm\"\n      }\n    ],\n    \"feeding_program\": [\n      {\n        \"nama_bahan\": \"Vitamin C + Imunostimulan\",\n        \"dosis\": \"3 gr / Kg Pakan\",\n        \"frekuensi\": \"Pakan ke-2 & ke-3\"\n      }\n    ],\n    \"additional_plan\": [],\n    \"conditional_treatment\": []\n  }\n}"
+            },
+            {
+              "name": "200 OK — Status Partial (Ada Parameter Belum Diinput)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-petak/getDataAirPetakTreatment?id_petak=PTK-A01&nama_petak=Petak A1&id_lokasi=LOK-SDA-01&tgl_treatment=2025-02-20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-petak",
+                    "getDataAirPetakTreatment"
+                  ],
+                  "query": [
+                    {
+                      "key": "id_petak",
+                      "value": "PTK-A01",
+                      "description": "[Required] ID petak kolam"
+                    },
+                    {
+                      "key": "nama_petak",
+                      "value": "Petak A1",
+                      "description": "[Required] Nama petak"
+                    },
+                    {
+                      "key": "id_lokasi",
+                      "value": "LOK-SDA-01",
+                      "description": "[Required] ID lokasi tambak"
+                    },
+                    {
+                      "key": "tgl_treatment",
+                      "value": "2025-02-20",
+                      "description": "[Required] Tanggal analisa (YYYY-MM-DD)"
+                    }
+                  ]
+                },
+                "description": "Memeriksa apakah seluruh data lab (Fisika, Kimia, Biologi) pada tanggal target sudah lengkap sebelum sistem menghasilkan diagnosis & draf rekomendasi treatment kolam.\n\n**Catatan Arsitektur Backend:**\nMengembalikan tri-state status (`true` lengkap, `'partial'` beserta array `missing` parameter yang belum diinput teknisi, atau `false`), memudahkan UI Flutter menampilkan banner peringatan presisi."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"partial\",\n  \"message\": \"Sebagian parameter kualitas air belum diinput hari ini\",\n  \"missing\": [\n    \"Data Biologi (Kepadatan Plankton)\",\n    \"DO Malam\"\n  ],\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Simpan Rencana Eksekusi Treatment Petak",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-treatment/simpanTreatmentTemp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-treatment",
+                "simpanTreatmentTemp"
+              ]
+            },
+            "description": "Menyimpan item tindakan treatment (bahan probiotik/kapur, takaran dosis, jadwal aplikasi) ke dalam rencana kerja harian teknisi kolam.\n\n**Catatan Arsitektur Backend:**\nTerhubung dengan master bahan gudang (`id_bahan`) sehingga pemakaian bahan treatment otomatis siap dipotongkan ke mutasi stok keluar dan perhitungan biaya petak.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_petak\": \"PTK-A01\",\n  \"nama_petak\": \"Petak A1\",\n  \"tgl_treatment\": \"2025-02-20\",\n  \"kategori_treatment\": \"biological_treatment\",\n  \"id_bahan\": \"BHN-PRO-04\",\n  \"nama_bahan\": \"Probiotik AquaBacillus Plus\",\n  \"dosis\": \"5\",\n  \"satuan\": \"Liter\",\n  \"jam_aplikasi\": \"09:00\",\n  \"keterangan\": \"Aplikasikan merata di depan kincir aktif\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Item Treatment Tersimpan",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-treatment/simpanTreatmentTemp",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-treatment",
+                    "simpanTreatmentTemp"
+                  ]
+                },
+                "description": "Menyimpan item tindakan treatment (bahan probiotik/kapur, takaran dosis, jadwal aplikasi) ke dalam rencana kerja harian teknisi kolam.\n\n**Catatan Arsitektur Backend:**\nTerhubung dengan master bahan gudang (`id_bahan`) sehingga pemakaian bahan treatment otomatis siap dipotongkan ke mutasi stok keluar dan perhitungan biaya petak.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_petak\": \"PTK-A01\",\n  \"nama_petak\": \"Petak A1\",\n  \"tgl_treatment\": \"2025-02-20\",\n  \"kategori_treatment\": \"biological_treatment\",\n  \"id_bahan\": \"BHN-PRO-04\",\n  \"nama_bahan\": \"Probiotik AquaBacillus Plus\",\n  \"dosis\": \"5\",\n  \"satuan\": \"Liter\",\n  \"jam_aplikasi\": \"09:00\",\n  \"keterangan\": \"Aplikasikan merata di depan kincir aktif\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Rencana biological treatment berhasil ditambahkan ke jadwal Petak A1.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Pakan, Sampling Pertumbuhan (ABW/ADG) & Panen",
+      "description": "Monitoring konsumsi pakan harian, pencatatan sampling pertumbuhan udang (ABW, ADG, Size, SR%, Biomassa), serta rekapitulasi panen parsial & total.",
+      "item": [
+        {
+          "name": "Simpan Data Sampling Pertumbuhan Udang (ABW & Biomassa)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-petak/simpanDataSampling",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-petak",
+                "simpanDataSampling"
+              ]
+            },
+            "description": "Mencatat hasil jala/anco sampling mingguan untuk menghitung Average Body Weight (ABW), Average Daily Gain (ADG), Size (ekor/kg), Survival Rate (SR%), estimasi Biomassa, dan akumulasi pakan (FCR).\n\n**Catatan Arsitektur Backend:**\nMelakukan cross-validation rumus kalkulasi di sisi server (`ABW = berat / jumlah`, `Size = 1000 / ABW`) agar data analitik FCR tidak rusak akibat manipulasi client payload.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-02-20\",\n  \"doc\": \"64\",\n  \"id_petak\": \"PTK-A01\",\n  \"nama_petak\": \"Petak A1\",\n  \"siklus\": \"3\",\n  \"metode\": \"Jala Tebar (4 Titik)\",\n  \"spot\": \"4\",\n  \"berat\": \"1840\",\n  \"jumlah\": \"148\",\n  \"abw\": \"12.43\",\n  \"adg\": \"0.28\",\n  \"size\": \"80.5\",\n  \"populasi\": \"242000\",\n  \"sr\": \"88.0\",\n  \"biomas\": \"2647.10\",\n  \"ph\": \"7.90\",\n  \"pakan_komulatif\": \"3490.5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Sampling Berhasil Disimpan",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-petak/simpanDataSampling",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-petak",
+                    "simpanDataSampling"
+                  ]
+                },
+                "description": "Mencatat hasil jala/anco sampling mingguan untuk menghitung Average Body Weight (ABW), Average Daily Gain (ADG), Size (ekor/kg), Survival Rate (SR%), estimasi Biomassa, dan akumulasi pakan (FCR).\n\n**Catatan Arsitektur Backend:**\nMelakukan cross-validation rumus kalkulasi di sisi server (`ABW = berat / jumlah`, `Size = 1000 / ABW`) agar data analitik FCR tidak rusak akibat manipulasi client payload.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tanggal\": \"2025-02-20\",\n  \"doc\": \"64\",\n  \"id_petak\": \"PTK-A01\",\n  \"nama_petak\": \"Petak A1\",\n  \"siklus\": \"3\",\n  \"metode\": \"Jala Tebar (4 Titik)\",\n  \"spot\": \"4\",\n  \"berat\": \"1840\",\n  \"jumlah\": \"148\",\n  \"abw\": \"12.43\",\n  \"adg\": \"0.28\",\n  \"size\": \"80.5\",\n  \"populasi\": \"242000\",\n  \"sr\": \"88.0\",\n  \"biomas\": \"2647.10\",\n  \"ph\": \"7.90\",\n  \"pakan_komulatif\": \"3490.5\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Data sampling pertumbuhan Petak A1 (DOC 64) berhasil disimpan.\",\n  \"data\": {\n    \"no_sampling\": \"SMP-20250220-012\",\n    \"estimasi_fcr\": 1.32\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Rekapitulasi Panen Parsial & Panen Raya",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-panen-parsial/getDataPanenParisial?lokasi_id=LOK-SDA-01&petak_id=PTK-A01&nama_petak=Petak A1&siklus=3&limit=10&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-panen-parsial",
+                "getDataPanenParisial"
+              ],
+              "query": [
+                {
+                  "key": "lokasi_id",
+                  "value": "LOK-SDA-01",
+                  "description": "[Required] ID site lokasi tambak"
+                },
+                {
+                  "key": "petak_id",
+                  "value": "PTK-A01",
+                  "description": "[Required] ID petak kolam"
+                },
+                {
+                  "key": "nama_petak",
+                  "value": "Petak A1",
+                  "description": "[Required] Nama petak"
+                },
+                {
+                  "key": "siklus",
+                  "value": "3",
+                  "description": "[Optional] Filter siklus budidaya"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "[Optional] Jumlah baris per halaman"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "[Optional] Offset pagination"
+                }
+              ]
+            },
+            "description": "Mengambil daftar riwayat panen parsial (penjarangan biomassa) maupun panen akhir beserta tonase, size udang saat panen, dan nilai penjualan.\n\n**Catatan Arsitektur Backend:**\nMendukung infinite-scroll pagination (`limit` & `offset`) serta filter per `siklus` untuk efisiensi memori di perangkat mobile lapangan."
+          },
+          "response": [
+            {
+              "name": "200 OK — Riwayat Panen Parsial",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-panen-parsial/getDataPanenParisial?lokasi_id=LOK-SDA-01&petak_id=PTK-A01&nama_petak=Petak A1&siklus=3&limit=10&offset=0",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-panen-parsial",
+                    "getDataPanenParisial"
+                  ],
+                  "query": [
+                    {
+                      "key": "lokasi_id",
+                      "value": "LOK-SDA-01",
+                      "description": "[Required] ID site lokasi tambak"
+                    },
+                    {
+                      "key": "petak_id",
+                      "value": "PTK-A01",
+                      "description": "[Required] ID petak kolam"
+                    },
+                    {
+                      "key": "nama_petak",
+                      "value": "Petak A1",
+                      "description": "[Required] Nama petak"
+                    },
+                    {
+                      "key": "siklus",
+                      "value": "3",
+                      "description": "[Optional] Filter siklus budidaya"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10",
+                      "description": "[Optional] Jumlah baris per halaman"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0",
+                      "description": "[Optional] Offset pagination"
+                    }
+                  ]
+                },
+                "description": "Mengambil daftar riwayat panen parsial (penjarangan biomassa) maupun panen akhir beserta tonase, size udang saat panen, dan nilai penjualan.\n\n**Catatan Arsitektur Backend:**\nMendukung infinite-scroll pagination (`limit` & `offset`) serta filter per `siklus` untuk efisiensi memori di perangkat mobile lapangan."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": [\n    {\n      \"id_panen\": \"PNN-20250215-01\",\n      \"tanggal_panen\": \"2025-02-15\",\n      \"doc\": 59,\n      \"siklus\": \"3\",\n      \"tipe_panen\": \"Parsial 1\",\n      \"tonase_kg\": 620.5,\n      \"size_panen\": 88,\n      \"harga_per_kg\": 64000,\n      \"total_pendapatan\": 39712000,\n      \"pembeli\": \"CV. Bahari Sejahtera Cold Storage\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06. Inventori Gudang & Faktur Stok Masuk",
+      "description": "Manajemen pengadaan pakan, probiotik, kapur, dan peralatan tambak dengan dukungan multi-item faktur, pajak, diskon, dan integrasi otomatis ke buku piutang supplier.",
+      "item": [
+        {
+          "name": "Input Faktur Pembelian & Stok Masuk Multi-Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-stok/tambahStokBahan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-stok",
+                "tambahStokBahan"
+              ]
+            },
+            "description": "Mencatat penerimaan stok barang dari supplier lengkap dengan nomor faktur, rincian multi-item (`items[]`), diskon, PPN, biaya kirim, uang muka (DP), dan skema pembayaran (`Lunas` atau `Cicil`).\n\n**Catatan Arsitektur Backend:**\nDieksekusi dalam `DB::transaction()` ketat: (1) menyimpan header faktur pembelian, (2) melakukan batch insert detail barang, (3) menambah saldo stok kartu gudang per lokasi, dan (4) otomatis membuat buku hutang/piutang supplier bila status `Cicil`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"no_faktur\": \"INV/SUP-PAKAN/2025/0291\",\n  \"tanggal_faktur\": \"2025-02-19\",\n  \"tanggal_pengiriman\": \"2025-02-20\",\n  \"id_lokasi\": \"LOK-SDA-01\",\n  \"id_supplier\": \"SUP-003\",\n  \"jenis_surat\": \"Faktur Pajak & Surat Jalan\",\n  \"kategori_barang\": [\n    \"PAKAN\",\n    \"PROBIOTIK\"\n  ],\n  \"pilihan_pembayaran\": \"Cicil\",\n  \"metode_pembayaran\": \"Transfer\",\n  \"no_rekening\": \"BCA 0881928371 a/n PT Pakan Nusantara\",\n  \"biaya_lain\": 250000,\n  \"uang_muka\": 15000000,\n  \"total_bayar_akhir\": 43650000,\n  \"sisa_bayar\": 28650000,\n  \"items\": [\n    {\n      \"id_bahan\": \"BHN-PKN-02\",\n      \"nama_bahan\": \"Pakan Udang Crumble Starter #2 (25 Kg)\",\n      \"is_manual_bahan\": 0,\n      \"jenis\": \"Pakan Utama\",\n      \"satuan\": \"Sak\",\n      \"jumlah\": 100,\n      \"harga\": 395000,\n      \"subtotal\": 39500000,\n      \"diskon\": 500000,\n      \"pajak\": 0,\n      \"total\": 39000000\n    },\n    {\n      \"id_bahan\": \"BHN-PRO-04\",\n      \"nama_bahan\": \"Probiotik AquaBacillus Plus (Jerigen 20L)\",\n      \"is_manual_bahan\": 0,\n      \"jenis\": \"Probiotik Air\",\n      \"satuan\": \"Jerigen\",\n      \"jumlah\": 10,\n      \"harga\": 440000,\n      \"subtotal\": 4400000,\n      \"diskon\": 0,\n      \"pajak\": 0,\n      \"total\": 4400000\n    }\n  ],\n  \"keterangan\": \"Pengiriman tahap 2 untuk stok pakan Blok A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Faktur & Stok Gudang Tersimpan",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-stok/tambahStokBahan",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-stok",
+                    "tambahStokBahan"
+                  ]
+                },
+                "description": "Mencatat penerimaan stok barang dari supplier lengkap dengan nomor faktur, rincian multi-item (`items[]`), diskon, PPN, biaya kirim, uang muka (DP), dan skema pembayaran (`Lunas` atau `Cicil`).\n\n**Catatan Arsitektur Backend:**\nDieksekusi dalam `DB::transaction()` ketat: (1) menyimpan header faktur pembelian, (2) melakukan batch insert detail barang, (3) menambah saldo stok kartu gudang per lokasi, dan (4) otomatis membuat buku hutang/piutang supplier bila status `Cicil`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_faktur\": \"INV/SUP-PAKAN/2025/0291\",\n  \"tanggal_faktur\": \"2025-02-19\",\n  \"tanggal_pengiriman\": \"2025-02-20\",\n  \"id_lokasi\": \"LOK-SDA-01\",\n  \"id_supplier\": \"SUP-003\",\n  \"jenis_surat\": \"Faktur Pajak & Surat Jalan\",\n  \"kategori_barang\": [\n    \"PAKAN\",\n    \"PROBIOTIK\"\n  ],\n  \"pilihan_pembayaran\": \"Cicil\",\n  \"metode_pembayaran\": \"Transfer\",\n  \"no_rekening\": \"BCA 0881928371 a/n PT Pakan Nusantara\",\n  \"biaya_lain\": 250000,\n  \"uang_muka\": 15000000,\n  \"total_bayar_akhir\": 43650000,\n  \"sisa_bayar\": 28650000,\n  \"items\": [\n    {\n      \"id_bahan\": \"BHN-PKN-02\",\n      \"nama_bahan\": \"Pakan Udang Crumble Starter #2 (25 Kg)\",\n      \"is_manual_bahan\": 0,\n      \"jenis\": \"Pakan Utama\",\n      \"satuan\": \"Sak\",\n      \"jumlah\": 100,\n      \"harga\": 395000,\n      \"subtotal\": 39500000,\n      \"diskon\": 500000,\n      \"pajak\": 0,\n      \"total\": 39000000\n    },\n    {\n      \"id_bahan\": \"BHN-PRO-04\",\n      \"nama_bahan\": \"Probiotik AquaBacillus Plus (Jerigen 20L)\",\n      \"is_manual_bahan\": 0,\n      \"jenis\": \"Probiotik Air\",\n      \"satuan\": \"Jerigen\",\n      \"jumlah\": 10,\n      \"harga\": 440000,\n      \"subtotal\": 4400000,\n      \"diskon\": 0,\n      \"pajak\": 0,\n      \"total\": 4400000\n    }\n  ],\n  \"keterangan\": \"Pengiriman tahap 2 untuk stok pakan Blok A\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Stok masuk berhasil dicatat dan saldo kartu hutang supplier telah diperbarui.\",\n  \"data\": {\n    \"id_pembelian\": \"PBL-20250219-044\",\n    \"total_item_masuk\": 2,\n    \"sisa_tagihan\": 28650000\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Inkonsistensi Pembayaran Lunas",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-stok/tambahStokBahan",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-stok",
+                    "tambahStokBahan"
+                  ]
+                },
+                "description": "Mencatat penerimaan stok barang dari supplier lengkap dengan nomor faktur, rincian multi-item (`items[]`), diskon, PPN, biaya kirim, uang muka (DP), dan skema pembayaran (`Lunas` atau `Cicil`).\n\n**Catatan Arsitektur Backend:**\nDieksekusi dalam `DB::transaction()` ketat: (1) menyimpan header faktur pembelian, (2) melakukan batch insert detail barang, (3) menambah saldo stok kartu gudang per lokasi, dan (4) otomatis membuat buku hutang/piutang supplier bila status `Cicil`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"no_faktur\": \"INV/SUP-PAKAN/2025/0291\",\n  \"tanggal_faktur\": \"2025-02-19\",\n  \"tanggal_pengiriman\": \"2025-02-20\",\n  \"id_lokasi\": \"LOK-SDA-01\",\n  \"id_supplier\": \"SUP-003\",\n  \"jenis_surat\": \"Faktur Pajak & Surat Jalan\",\n  \"kategori_barang\": [\n    \"PAKAN\",\n    \"PROBIOTIK\"\n  ],\n  \"pilihan_pembayaran\": \"Cicil\",\n  \"metode_pembayaran\": \"Transfer\",\n  \"no_rekening\": \"BCA 0881928371 a/n PT Pakan Nusantara\",\n  \"biaya_lain\": 250000,\n  \"uang_muka\": 15000000,\n  \"total_bayar_akhir\": 43650000,\n  \"sisa_bayar\": 28650000,\n  \"items\": [\n    {\n      \"id_bahan\": \"BHN-PKN-02\",\n      \"nama_bahan\": \"Pakan Udang Crumble Starter #2 (25 Kg)\",\n      \"is_manual_bahan\": 0,\n      \"jenis\": \"Pakan Utama\",\n      \"satuan\": \"Sak\",\n      \"jumlah\": 100,\n      \"harga\": 395000,\n      \"subtotal\": 39500000,\n      \"diskon\": 500000,\n      \"pajak\": 0,\n      \"total\": 39000000\n    },\n    {\n      \"id_bahan\": \"BHN-PRO-04\",\n      \"nama_bahan\": \"Probiotik AquaBacillus Plus (Jerigen 20L)\",\n      \"is_manual_bahan\": 0,\n      \"jenis\": \"Probiotik Air\",\n      \"satuan\": \"Jerigen\",\n      \"jumlah\": 10,\n      \"harga\": 440000,\n      \"subtotal\": 4400000,\n      \"diskon\": 0,\n      \"pajak\": 0,\n      \"total\": 4400000\n    }\n  ],\n  \"keterangan\": \"Pengiriman tahap 2 untuk stok pakan Blok A\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Validasi transaksi gagal: Jika pilihan pembayaran Lunas, sisa bayar harus Rp 0.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07. Keuangan Operasional & Pembayaran Faktur",
+      "description": "Pelacakan HPP / biaya pemakaian bahan per petak harian serta manajemen pelunasan bertahap (cicilan) faktur supplier.",
+      "item": [
+        {
+          "name": "Rekap Biaya Pemakaian Bahan Operasional per Petak",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-keuangan/getDataBiaya?limit=10&offset=0&tgl_awal=2025-02-01&tgl_akhir=2025-02-20&petak=Petak A1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-keuangan",
+                "getDataBiaya"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "[Optional] Batas baris data"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "[Optional] Offset pagination"
+                },
+                {
+                  "key": "tgl_awal",
+                  "value": "2025-02-01",
+                  "description": "[Optional] Filter mulai tanggal (YYYY-MM-DD)"
+                },
+                {
+                  "key": "tgl_akhir",
+                  "value": "2025-02-20",
+                  "description": "[Optional] Filter sampai tanggal (YYYY-MM-DD)"
+                },
+                {
+                  "key": "petak",
+                  "value": "Petak A1",
+                  "description": "[Optional] Filter spesifik nama petak"
+                }
+              ]
+            },
+            "description": "Menampilkan rincian valuasi biaya harian pemakaian pakan, kapur, dan probiotik per petak berdasarkan harga beli rata-rata tertimbang (HPP bahan).\n\n**Catatan Arsitektur Backend:**\nJOIN teroptimasi antara tabel mutasi `stok_keluar`, `master_bahan`, dan `petak` dengan filter rentang tanggal fleksibel untuk mengontrol burn-rate biaya budidaya."
+          },
+          "response": [
+            {
+              "name": "200 OK — Rincian Biaya Operasional Petak",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-keuangan/getDataBiaya?limit=10&offset=0&tgl_awal=2025-02-01&tgl_akhir=2025-02-20&petak=Petak A1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-keuangan",
+                    "getDataBiaya"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "10",
+                      "description": "[Optional] Batas baris data"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0",
+                      "description": "[Optional] Offset pagination"
+                    },
+                    {
+                      "key": "tgl_awal",
+                      "value": "2025-02-01",
+                      "description": "[Optional] Filter mulai tanggal (YYYY-MM-DD)"
+                    },
+                    {
+                      "key": "tgl_akhir",
+                      "value": "2025-02-20",
+                      "description": "[Optional] Filter sampai tanggal (YYYY-MM-DD)"
+                    },
+                    {
+                      "key": "petak",
+                      "value": "Petak A1",
+                      "description": "[Optional] Filter spesifik nama petak"
+                    }
+                  ]
+                },
+                "description": "Menampilkan rincian valuasi biaya harian pemakaian pakan, kapur, dan probiotik per petak berdasarkan harga beli rata-rata tertimbang (HPP bahan).\n\n**Catatan Arsitektur Backend:**\nJOIN teroptimasi antara tabel mutasi `stok_keluar`, `master_bahan`, dan `petak` dengan filter rentang tanggal fleksibel untuk mengontrol burn-rate biaya budidaya."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": [\n    {\n      \"tanggal\": \"2025-02-20\",\n      \"doc\": 64,\n      \"nama_petak\": \"Petak A1\",\n      \"nama_bahan\": \"Pakan Udang Crumble Starter #2\",\n      \"satuan_bahan\": \"Kg\",\n      \"total_pemakaian\": 85.0,\n      \"harga_satuan\": 15600,\n      \"harga\": 1326000\n    },\n    {\n      \"tanggal\": \"2025-02-20\",\n      \"doc\": 64,\n      \"nama_petak\": \"Petak A1\",\n      \"nama_bahan\": \"Probiotik AquaBacillus Plus\",\n      \"satuan_bahan\": \"Liter\",\n      \"total_pemakaian\": 5.0,\n      \"harga_satuan\": 22000,\n      \"harga\": 110000\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detail Faktur Tagihan & Riwayat Cicilan Supplier",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-keuangan/getDetailPiutang?id_pembelian=PBL-20250219-044",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-keuangan",
+                "getDetailPiutang"
+              ],
+              "query": [
+                {
+                  "key": "id_pembelian",
+                  "value": "PBL-20250219-044",
+                  "description": "[Required] ID transaksi faktur pembelian"
+                }
+              ]
+            },
+            "description": "Mengambil struktur lengkap sebuah faktur pembelian yang belum lunas: informasi header faktur, daftar item barang yang dibeli, serta histori pembayaran cicilan sebelumnya.\n\n**Catatan Arsitektur Backend:**\nMenggabungkan 3 relasi (`header`, `barang`, `riwayat`) dalam satu payload terstruktur untuk merender halaman detail tagihan & form cicilan secara instan."
+          },
+          "response": [
+            {
+              "name": "200 OK — Detail Faktur & Histori Cicilan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-keuangan/getDetailPiutang?id_pembelian=PBL-20250219-044",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-keuangan",
+                    "getDetailPiutang"
+                  ],
+                  "query": [
+                    {
+                      "key": "id_pembelian",
+                      "value": "PBL-20250219-044",
+                      "description": "[Required] ID transaksi faktur pembelian"
+                    }
+                  ]
+                },
+                "description": "Mengambil struktur lengkap sebuah faktur pembelian yang belum lunas: informasi header faktur, daftar item barang yang dibeli, serta histori pembayaran cicilan sebelumnya.\n\n**Catatan Arsitektur Backend:**\nMenggabungkan 3 relasi (`header`, `barang`, `riwayat`) dalam satu payload terstruktur untuk merender halaman detail tagihan & form cicilan secara instan."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"header\": {\n      \"id_pembelian\": \"PBL-20250219-044\",\n      \"no_faktur\": \"INV/SUP-PAKAN/2025/0291\",\n      \"nama_supplier\": \"PT. Pakan Nusantara Makmur\",\n      \"tgl_faktur\": \"2025-02-19\",\n      \"nama_lokasi\": \"AquaSmart Farm — Blok Delta Sidoarjo\",\n      \"total_tagihan\": 43650000,\n      \"total_terbayar\": 15000000,\n      \"sisa_bayar\": 28650000,\n      \"status\": false\n    },\n    \"barang\": [\n      {\n        \"nama_barang\": \"Pakan Udang Crumble Starter #2 (25 Kg)\",\n        \"jumlah\": 100,\n        \"satuan\": \"Sak\",\n        \"harga_satuan\": \"Rp 395.000\",\n        \"total_harga\": \"Rp 39.000.000\"\n      },\n      {\n        \"nama_barang\": \"Probiotik AquaBacillus Plus (20L)\",\n        \"jumlah\": 10,\n        \"satuan\": \"Jerigen\",\n        \"harga_satuan\": \"Rp 440.000\",\n        \"total_harga\": \"Rp 4.400.000\"\n      }\n    ],\n    \"riwayat\": [\n      {\n        \"tanggal\": \"2025-02-19\",\n        \"nominal\": 15000000,\n        \"metode\": \"Transfer\",\n        \"keterangan\": \"Uang Muka (DP)\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Catat Pembayaran Cicilan / Pelunasan Faktur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/data-keuangan/simpanPembayaranPiutang",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data-keuangan",
+                "simpanPembayaranPiutang"
+              ]
+            },
+            "description": "Mencatat transaksi pembayaran cicilan atau pelunasan atas suatu faktur pembelian dan otomatis meng-update status `LUNAS` apabila sisa tagihan mencapai Rp 0.\n\n**Catatan Arsitektur Backend:**\nMenggunakan row-level locking (`SELECT ... FOR UPDATE`) saat mengurangi `sisa_bayar` untuk mencegah race-condition atau kelebihan bayar (overpayment).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_pembelian\": \"PBL-20250219-044\",\n  \"tanggal\": \"2025-02-22\",\n  \"nominal\": \"15000000\",\n  \"metode\": \"Transfer\",\n  \"no_rekening\": \"BCA 0881928371\",\n  \"keterangan\": \"Pembayaran termin ke-2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Pembayaran Tercatat",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-keuangan/simpanPembayaranPiutang",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-keuangan",
+                    "simpanPembayaranPiutang"
+                  ]
+                },
+                "description": "Mencatat transaksi pembayaran cicilan atau pelunasan atas suatu faktur pembelian dan otomatis meng-update status `LUNAS` apabila sisa tagihan mencapai Rp 0.\n\n**Catatan Arsitektur Backend:**\nMenggunakan row-level locking (`SELECT ... FOR UPDATE`) saat mengurangi `sisa_bayar` untuk mencegah race-condition atau kelebihan bayar (overpayment).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_pembelian\": \"PBL-20250219-044\",\n  \"tanggal\": \"2025-02-22\",\n  \"nominal\": \"15000000\",\n  \"metode\": \"Transfer\",\n  \"no_rekening\": \"BCA 0881928371\",\n  \"keterangan\": \"Pembayaran termin ke-2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Pembayaran sebesar Rp 15.000.000 berhasil dicatat.\",\n  \"data\": {\n    \"sisa_tagihan_terbaru\": 13650000,\n    \"is_lunas\": false\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity — Nominal Melebihi Sisa Hutang",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/data-keuangan/simpanPembayaranPiutang",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "data-keuangan",
+                    "simpanPembayaranPiutang"
+                  ]
+                },
+                "description": "Mencatat transaksi pembayaran cicilan atau pelunasan atas suatu faktur pembelian dan otomatis meng-update status `LUNAS` apabila sisa tagihan mencapai Rp 0.\n\n**Catatan Arsitektur Backend:**\nMenggunakan row-level locking (`SELECT ... FOR UPDATE`) saat mengurangi `sisa_bayar` untuk mencegah race-condition atau kelebihan bayar (overpayment).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_pembelian\": \"PBL-20250219-044\",\n  \"tanggal\": \"2025-02-22\",\n  \"nominal\": \"15000000\",\n  \"metode\": \"Transfer\",\n  \"no_rekening\": \"BCA 0881928371\",\n  \"keterangan\": \"Pembayaran termin ke-2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Nominal pembayaran (Rp 35.000.000) melebihi sisa tagihan faktur saat ini (Rp 28.650.000).\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08. Engine Export Laporan Dinamis (Binary Stream)",
+      "description": "Arsitektur konfigurasi filter laporan dinamis (schema-driven UI) dan generator file laporan Excel/PDF lintas modul operasional.",
+      "item": [
+        {
+          "name": "Schema Konfigurasi Jenis & Filter Laporan Dinamis",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/utils/getListLaporan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "utils",
+                "getListLaporan"
+              ]
+            },
+            "description": "Mengirimkan daftar katalog laporan beserta definisi skema input filter (`date`, `number`, `dropdown` beserta dependency antar-field) agar aplikasi Flutter merender form filter secara dinamis.\n\n**Catatan Arsitektur Backend:**\nPola Server-Driven UI: ketika tim manajemen menambah jenis laporan baru di backend Laravel, menu laporan & form filternya otomatis muncul di aplikasi Flutter tanpa update kode mobile."
+          },
+          "response": [
+            {
+              "name": "200 OK — Katalog & Skema Filter Laporan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/utils/getListLaporan",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "utils",
+                    "getListLaporan"
+                  ]
+                },
+                "description": "Mengirimkan daftar katalog laporan beserta definisi skema input filter (`date`, `number`, `dropdown` beserta dependency antar-field) agar aplikasi Flutter merender form filter secara dinamis.\n\n**Catatan Arsitektur Backend:**\nPola Server-Driven UI: ketika tim manajemen menambah jenis laporan baru di backend Laravel, menu laporan & form filternya otomatis muncul di aplikasi Flutter tanpa update kode mobile."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": [\n    {\n      \"kode\": \"LAP_KUALITAS_AIR_SIKLUS\",\n      \"nama\": \"Laporan Lengkap Kualitas Air & Treatment per Siklus\",\n      \"filter\": [\n        {\n          \"key\": \"id_petak\",\n          \"label\": \"Pilih Petak\",\n          \"type\": \"dropdown_petak\",\n          \"required\": true\n        },\n        {\n          \"key\": \"siklus\",\n          \"label\": \"Siklus Ke-\",\n          \"type\": \"number\",\n          \"default\": 3,\n          \"required\": true\n        },\n        {\n          \"key\": \"tanggal_awal\",\n          \"label\": \"Dari Tanggal\",\n          \"type\": \"date\",\n          \"required\": false\n        },\n        {\n          \"key\": \"tanggal_akhir\",\n          \"label\": \"Sampai Tanggal\",\n          \"type\": \"date\",\n          \"required\": false\n        }\n      ]\n    },\n    {\n      \"kode\": \"LAP_BIAYA_HPP_PETAK\",\n      \"nama\": \"Laporan Rekapitulasi Biaya & HPP Panen\",\n      \"filter\": [\n        {\n          \"key\": \"kategori\",\n          \"label\": \"Kategori Bahan\",\n          \"type\": \"select\",\n          \"default\": \"semua\",\n          \"required\": true\n        }\n      ]\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Generate & Download File Laporan (Binary Octet-Stream)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/laporan/exportAllLaporan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "laporan",
+                "exportAllLaporan"
+              ]
+            },
+            "description": "Memproses agregasi laporan berdasarkan `kode` dan parameter `filter` dinamis, lalu mengalirkan (stream) file `.xlsx` siap cetak ke perangkat mobile maupun web.\n\n**Catatan Arsitektur Backend:**\nMenggunakan chunked query cursor untuk menjaga pemakaian RAM server tetap rendah saat mengekspor ribuan baris log kualitas air & mutasi stok ke binary stream `application/octet-stream`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode\": \"LAP_KUALITAS_AIR_SIKLUS\",\n  \"format\": \"excel\",\n  \"filter\": {\n    \"id_lokasi\": \"LOK-SDA-01\",\n    \"id_petak\": \"PTK-A01\",\n    \"siklus\": 3,\n    \"tanggal_awal\": \"2025-01-01\",\n    \"tanggal_akhir\": \"2025-02-20\",\n    \"kategori\": \"semua\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Binary Excel Stream (.xlsx)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/laporan/exportAllLaporan",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "laporan",
+                    "exportAllLaporan"
+                  ]
+                },
+                "description": "Memproses agregasi laporan berdasarkan `kode` dan parameter `filter` dinamis, lalu mengalirkan (stream) file `.xlsx` siap cetak ke perangkat mobile maupun web.\n\n**Catatan Arsitektur Backend:**\nMenggunakan chunked query cursor untuk menjaga pemakaian RAM server tetap rendah saat mengekspor ribuan baris log kualitas air & mutasi stok ke binary stream `application/octet-stream`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kode\": \"LAP_KUALITAS_AIR_SIKLUS\",\n  \"format\": \"excel\",\n  \"filter\": {\n    \"id_lokasi\": \"LOK-SDA-01\",\n    \"id_petak\": \"PTK-A01\",\n    \"siklus\": 3,\n    \"tanggal_awal\": \"2025-01-01\",\n    \"tanggal_akhir\": \"2025-02-20\",\n    \"kategori\": \"semua\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                },
+                {
+                  "key": "Content-Disposition",
+                  "value": "attachment; filename=\"Laporan_Operasional_AquaSmart_2025.xlsx\""
+                }
+              ],
+              "cookie": [],
+              "body": "[Binary Stream: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet — Size: 48.2 KB — Filename: Laporan_Operasional_AquaSmart_2025.xlsx]"
+            },
+            {
+              "name": "422 Unprocessable Entity — Filter Siklus Tidak Valid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/laporan/exportAllLaporan",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "laporan",
+                    "exportAllLaporan"
+                  ]
+                },
+                "description": "Memproses agregasi laporan berdasarkan `kode` dan parameter `filter` dinamis, lalu mengalirkan (stream) file `.xlsx` siap cetak ke perangkat mobile maupun web.\n\n**Catatan Arsitektur Backend:**\nMenggunakan chunked query cursor untuk menjaga pemakaian RAM server tetap rendah saat mengekspor ribuan baris log kualitas air & mutasi stok ke binary stream `application/octet-stream`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kode\": \"LAP_KUALITAS_AIR_SIKLUS\",\n  \"format\": \"excel\",\n  \"filter\": {\n    \"id_lokasi\": \"LOK-SDA-01\",\n    \"id_petak\": \"PTK-A01\",\n    \"siklus\": 3,\n    \"tanggal_awal\": \"2025-01-01\",\n    \"tanggal_akhir\": \"2025-02-20\",\n    \"kategori\": \"semua\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Filter 'siklus' wajib diisi dan harus lebih besar dari 0 untuk laporan ini.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

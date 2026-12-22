@@ -33,6 +33,8 @@
     '7+ tahun pengalaman': '7+ years of experience',
     'membangun arsitektur backend tangguh berbasis Laravel & CodeIgniter, penulisan optimasi query database kompleks, serta aplikasi mobile modern dengan Flutter.': 'building robust backend architectures with Laravel & CodeIgniter, writing complex database query optimizations, and developing modern mobile apps with Flutter.',
     'Backend Laravel & API Berperforma Tinggi': 'High-Performance Laravel Backend & APIs',
+    '⚡ Dokumentasi API': '⚡ API Docs',
+    'Dokumentasi API': 'API Docs',
     'Aplikasi Mobile Flutter (Android & iOS)': 'Flutter Mobile Apps (Android & iOS)',
     '📱 Coba Demo App': '📱 Try the Demo App',
     'Optimasi Raw Query Database Lemot': 'Slow Raw Database Query Optimization',

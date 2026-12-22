@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaSmart ERP — Backend REST API Documentation | Mochamad Aziz Noviyanto</title>
+  <meta name="description" content="Dokumentasi interaktif arsitektur Backend Laravel REST API AquaSmart ERP (Manajemen Tambak Udang Terpadu) oleh Mochamad Aziz Noviyanto. Meliputi 8 modul ERP, Multi-Site RBAC, Lab Kualitas Air, Stok Faktur, Keuangan, & Export Laporan.">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .json-key { color: #7dd3fc; }
+    .json-string { color: #86efac; }
+    .json-number { color: #fcd34d; }
+    .json-boolean { color: #c4b5fd; }
+    .json-null { color: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 border-b border-slate-800 backdrop-blur-md px-4 sm:px-6 py-3">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="inline-flex items-center text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition-colors">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Portofolio Utama
+        </a>
+        <div class="hidden sm:block h-5 w-px bg-slate-700"></div>
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs sm:text-sm font-bold text-white tracking-tight">AquaSmart ERP — Backend API Reference</span>
+          <span class="hidden md:inline-flex text-[11px] px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 font-mono-code border border-blue-500/30">Postman v2.1 Ready</span>
+          <span class="hidden xl:inline-flex text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono-code border border-amber-500/30">NDA-Sanitized Showcase</span>
+        </div>
+      </div>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center flex-wrap gap-2">
+        <button id="toggle-arch-btn" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors">
+          <svg class="w-3.5 h-3.5 mr-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Ringkasan Arsitektur
+        </button>
+
+        <a href="assets/docs/AquaSmart_ERP_API.postman_collection.json" download="AquaSmart_ERP_API.postman_collection.json" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-orange-600/20 hover:bg-orange-600/30 text-orange-300 border border-orange-500/40 font-bold text-xs transition-colors" title="Unduh file JSON untuk di-import langsung ke Postman">
+          <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download Postman (.json)
+        </a>
+
+        <a href="demo-mobile.html" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-teal-600/20 hover:bg-teal-600/30 text-teal-300 border border-teal-500/40 font-bold text-xs transition-colors">
+          <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Simulator Flutter
+        </a>
+
+        <a href="https://wa.me/6281335520436?text=Halo%20Mas%20Aziz,%20saya%20melihat%20Dokumentasi%20Backend%20API%20AquaSmart%20di%20portofolio%20Anda%20dan%20ingin%20berdiskusi%20terkait%20proyek..." target="_blank" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors">
+          Diskusi Proyek (WA)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ARCHITECTURE OVERVIEW BANNER -->
+  <section id="arch-banner" class="bg-gradient-to-b from-slate-900 to-slate-950 border-b border-slate-800/90 px-4 sm:px-6 py-5">
+    <div class="max-w-[1440px] mx-auto space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">Backend Engineering Showcase</span>
+            <span class="text-xs text-slate-400">Laravel REST API • MySQL • Bearer Token Auth • Flutter Mobile Ready</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white">
+            Arsitektur Backend ERP Manajemen Tambak Udang Terpadu (AquaSmart)
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-4xl mt-1 leading-relaxed">
+            Menampilkan <strong class="text-slate-200">18 endpoint unggulan</strong> dari total <strong class="text-slate-200">55+ endpoint produksi</strong> lintas 8 modul bisnis yang melayani aplikasi mobile Flutter teknisi lapangan & dashboard manajemen. Seluruh URL server dan sampel data telah disanitasi (<code class="font-mono-code text-amber-300">NDA-Safe</code>) untuk melindungi kerahasiaan data klien.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2.5 self-start lg:self-center">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Base URL (Sanitized Environment)</span>
+            <code id="base-url-text" class="font-mono-code text-xs sm:text-sm text-emerald-400 font-semibold">https://api.aquasmart-erp.demo/api</code>
+          </div>
+          <button onclick="copyToClipboard('https://api.aquasmart-erp.demo/api', 'Base URL disalin!')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Salin Base URL">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Engineering Pillars -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800/90">
+          <div class="text-xs font-bold text-blue-400 mb-1">1. Multi-Site RBAC Auth</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">State-aware login: membedakan <em class="text-slate-300">Admin Pusat</em> (step pilih cabang lokasi) dengan <em class="text-slate-300">Teknisi Kolam</em> yang terisolasi pada petak tugasnya.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800/90">
+          <div class="text-xs font-bold text-emerald-400 mb-1">2. Atomic DB Transaction</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Faktur pembelian multi-item, kartu stok gudang, dan cicilan hutang supplier dieksekusi dalam <code class="font-mono-code text-slate-300">DB::transaction()</code> & row locking.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800/90">
+          <div class="text-xs font-bold text-amber-400 mb-1">3. Fast Time-Series SQL</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Optimasi raw query & composite index untuk memplot grafik tren parameter kimia/fisika air 1 siklus penuh dan HPP biaya bahan harian.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800/90">
+          <div class="text-xs font-bold text-purple-400 mb-1">4. Server-Driven Reporting</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Skema filter laporan dikirim dinamis dari API ke Flutter dan mendukung streaming file laporan Excel (<code class="font-mono-code text-slate-300">octet-stream</code>).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE MODULE SELECTOR BAR -->
+  <div class="lg:hidden bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
+    <button id="mobile-sidebar-btn" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white">
+      <span id="mobile-current-ep-label">Pilih Endpoint API (18 Tersedia)</span>
+      <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    </button>
+  </div>
+
+  <!-- MAIN WORKSPACE: SIDEBAR + ENDPOINT INSPECTOR + SANDBOX -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
+
+    <!-- LEFT SIDEBAR: 8 MODULES & ENDPOINTS -->
+    <aside id="api-sidebar" class="hidden lg:block lg:col-span-3 border-r border-slate-800 bg-slate-950/60 lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] overflow-y-auto p-4 space-y-4">
+      <div>
+        <div class="relative">
+          <input id="search-ep" type="text" placeholder="Cari endpoint / modul..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="space-y-4 pb-8"></nav>
+    </aside>
+
+    <!-- CENTER + RIGHT: ENDPOINT DETAILS & LIVE SIMULATOR -->
+    <main class="lg:col-span-9 p-4 sm:p-6 lg:p-8 space-y-6 overflow-x-hidden">
+      <div id="endpoint-detail-container" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"></div>
+    </main>
+
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl border border-slate-700 items-center space-x-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    <span id="toast-text">Berhasil disalin</span>
+  </div>
+
+  <script>
+    const API_MODULES = [{"id": "auth", "folder": "01. Authentication & Multi-Location RBAC", "badge": "Auth & RBAC", "description": "Otentikasi berbasis Bearer Token dengan dukungan Multi-Site Role-Based Access Control (Admin Pusat lintas lokasi vs Teknisi/Asisten Petak) serta alur verifikasi registrasi petugas baru.", "endpoints": [{"id": "auth-login", "title": "Multi-Step Login (Teknisi & Admin Pusat)", "method": "POST", "path": "/login", "auth": false, "summary": "Otentikasi pengguna dengan deteksi otomatis level akses. Teknisi lapangan langsung memperoleh Bearer Token & daftar petak tugas, sedangkan Admin Pusat menerima step `choose_location` untuk memilih site tambak aktif.", "backend_note": "Menerapkan state-aware authentication: mengecek role user (`AP` vs `T`/`AS`). Jika Admin Pusat belum memilih cabang tambak (`id_lokasi`), API mengembalikan daftar lokasi yang diizinkan tanpa menerbitkan full-scoped session terlebih dahulu.", "body": {"username": "teknisi_sidoarjo", "password": "PasswordDemo123!"}, "params_doc": [{"in": "body", "name": "username", "type": "string", "required": true, "desc": "Username unik akun petugas atau admin tambak"}, {"in": "body", "name": "password", "type": "string", "required": true, "desc": "Password akun"}, {"in": "body", "name": "id_lokasi", "type": "string", "required": false, "desc": "Opsional (dikirim pada step ke-2 khusus Admin Pusat setelah memilih lokasi tambak)"}], "examples": [{"name": "200 OK — Login Langsung (Teknisi / Asisten Petak)", "status": 200, "status_text": "OK", "body": {"status": "success", "step": "authenticated", "token": "24|aquasmart_sanctum_demo_9f8e7d6c5b4a3210", "user": {"no_user": "USR-014", "username": "teknisi_sidoarjo", "nama_lengkap": "Rizky Pratama", "no_level": "T", "jabatan": "Teknisi Kualitas Air & Pakan", "id_lokasi": "LOK-SDA-01", "nama_lokasi": "AquaSmart Farm — Blok Delta Sidoarjo"}, "petak_list_teknisi_asisten": [{"id_petak": "PTK-A01", "nama_petak": "Petak A1", "siklus_aktif": "3"}, {"id_petak": "PTK-A02", "nama_petak": "Petak A2", "siklus_aktif": "3"}]}}, {"name": "200 OK — Step Pilih Lokasi (Admin Pusat / Multi-Site)", "status": 200, "status_text": "OK", "body": {"status": "success", "step": "choose_location", "message": "Silakan pilih lokasi tambak operasional", "user": {"no_user": "USR-001", "username": "admin_pusat", "nama_lengkap": "Budi Santoso", "no_level": "AP"}, "lokasi": [{"id_lokasi": "LOK-SDA-01", "nama_lokasi": "AquaSmart Farm — Blok Delta Sidoarjo", "jumlah_petak": 12}, {"id_lokasi": "LOK-BWI-02", "nama_lokasi": "AquaSmart Farm — Blok Pesisir Banyuwangi", "jumlah_petak": 18}]}}, {"name": "401 Unauthorized — Kredensial Salah", "status": 401, "status_text": "Unauthorized", "body": {"status": "error", "message": "Username atau password tidak sesuai."}}]}, {"id": "auth-pending-users", "title": "Daftar Akun Menunggu Verifikasi", "method": "GET", "path": "/menungguVerifikasi", "auth": true, "summary": "Mengambil daftar registrasi staf lapangan baru pada suatu lokasi tambak yang menunggu persetujuan Admin Pusat sebelum bisa mengakses data operasional.", "backend_note": "Memastikan akun baru dari endpoint `/register` berstatus `pending` secara default dan terisolasi per `id_lokasi` untuk mencegah kebocoran data internal tambak.", "query": [{"name": "id_lokasi", "example": "LOK-SDA-01", "required": true, "desc": "ID lokasi/site tambak"}], "params_doc": [{"in": "query", "name": "id_lokasi", "type": "string", "required": true, "desc": "Kode site lokasi tambak yang diawasi"}], "examples": [{"name": "200 OK — Daftar User Pending", "status": 200, "status_text": "OK", "body": {"status": "success", "data": [{"no_user": "USR-029", "nama_lengkap": "Dimas Saputra", "username": "dimas_lab", "posisi_diajukan": "Analis Lab Air", "id_lokasi": "LOK-SDA-01", "tanggal_daftar": "2025-02-10 08:45:00"}]}}]}, {"id": "auth-verify-user", "title": "Approval & Assignment Petak Petugas Baru", "method": "POST", "path": "/verifikasiUserBaru", "auth": true, "summary": "Menyetujui akun petugas baru sekaligus menetapkan role (`no_level`) dan hak akses spesifik petak kolam yang boleh diinput oleh petugas tersebut.", "backend_note": "Menggunakan database transaction untuk mengaktifkan status user sekaligus menyisipkan mapping relasi `user_petak_access` secara atomik.", "body": {"no_user": "USR-029", "status_verifikasi": "approved", "no_level": "T", "id_lokasi": "LOK-SDA-01", "assigned_petak": ["PTK-A01", "PTK-A02", "PTK-B01"]}, "params_doc": [{"in": "body", "name": "no_user", "type": "string", "required": true, "desc": "ID user yang akan diverifikasi"}, {"in": "body", "name": "status_verifikasi", "type": "string", "required": true, "desc": "Status keputusan: `approved` atau `rejected`"}, {"in": "body", "name": "no_level", "type": "string", "required": true, "desc": "Kode level jabatan (`T` Teknisi, `AS` Asisten, `ADM` Admin Lokal)"}, {"in": "body", "name": "assigned_petak", "type": "array<string>", "required": true, "desc": "Daftar ID petak yang menjadi tanggung jawab petugas"}], "examples": [{"name": "200 OK — Verifikasi Berhasil", "status": 200, "status_text": "OK", "body": {"status": "success", "message": "Akun petugas berhasil diverifikasi dan hak akses 3 petak telah diaktifkan."}}, {"name": "422 Unprocessable Entity — Petak Kosong", "status": 422, "status_text": "Unprocessable Entity", "body": {"status": "error", "message": "Validasi gagal: Teknisi lapangan wajib memiliki minimal 1 petak tugas.", "errors": {"assigned_petak": ["Minimal pilih 1 petak kolam untuk teknisi."]}}}]}]}, {"id": "petak", "folder": "02. Manajemen Petak & Siklus Budidaya", "badge": "Pond & Cycle", "description": "Pengelolaan master petak kolam tambak, ringkasan KPI site lokasi, detail spesifikasi konstruksi kolam, dan riwayat siklus budidaya udang Vaname.", "endpoints": [{"id": "petak-summary", "title": "Ringkasan Total & Status Petak per Lokasi", "method": "GET", "path": "/data-petak/totalPetakLokasi", "auth": true, "summary": "Mengambil ringkasan jumlah petak aktif, petak persiapan/maintenance, rata-rata DOC berjalan, serta daftar status cepat seluruh petak pada satu site tambak.", "backend_note": "Satu agregasi query terindeks (`GROUP BY status_siklus`) untuk merender grid dashboard utama aplikasi mobile dalam 1 kali HTTP round-trip.", "query": [{"name": "id_lokasi", "example": "LOK-SDA-01", "required": true, "desc": "ID site lokasi tambak"}], "params_doc": [{"in": "query", "name": "id_lokasi", "type": "string", "required": true, "desc": "ID site lokasi tambak"}], "examples": [{"name": "200 OK — Dashboard Petak Lokasi", "status": 200, "status_text": "OK", "body": {"status": "success", "summary": {"id_lokasi": "LOK-SDA-01", "nama_lokasi": "AquaSmart Farm — Blok Delta Sidoarjo", "total_petak": 12, "petak_aktif": 10, "petak_persiapan": 2, "estimasi_biomassa_ton": 18.45}, "petak_grid": [{"id_petak": "PTK-A01", "nama_petak": "Petak A1", "siklus": "3", "doc": 64, "status": "Aktif", "kondisi_air": "Optimal"}, {"id_petak": "PTK-A02", "nama_petak": "Petak A2", "siklus": "3", "doc": 64, "status": "Aktif", "kondisi_air": "Perhatian"}]}}]}, {"id": "petak-info", "title": "Detail Spesifikasi Petak & Riwayat Siklus", "method": "GET", "path": "/data-petak/getInformasiPetak", "auth": true, "summary": "Menampilkan profil teknis petak (luas m², kedalaman, jenis konstruksi HDPE/beton, jumlah kincir, padat tebar benih) untuk kartu informasi petak di Flutter.", "backend_note": "Mengembalikan pasangan key-value berstruktur `label` & `value` dinamis sehingga perubahan atribut teknis kolam di masa depan tidak memerlukan update rilis APK baru di Play Store.", "query": [{"name": "id_lokasi", "example": "LOK-SDA-01", "required": true, "desc": "ID site lokasi tambak"}, {"name": "id_petak", "example": "PTK-A01", "required": true, "desc": "ID unik petak kolam"}], "params_doc": [{"in": "query", "name": "id_lokasi", "type": "string", "required": true, "desc": "ID site lokasi tambak"}, {"in": "query", "name": "id_petak", "type": "string", "required": true, "desc": "ID unik petak kolam"}], "examples": [{"name": "200 OK — Detail Petak", "status": 200, "status_text": "OK", "body": {"status": "success", "petak": [{"label": "Nama Petak", "value": "Petak A1 (Blok Utara)"}, {"label": "Jenis Konstruksi", "value": "Full HDPE Geomembrane 0.75mm"}, {"label": "Luas Kolam", "value": "2.500 m²"}, {"label": "Siklus Aktif", "value": "Siklus Ke-3 (2025)"}, {"label": "Tanggal Tebar Benih", "value": "18 Desember 2024"}, {"label": "Populasi Tebar Awal", "value": "275.000 Ekor (Padat Tebar 110/m²)"}, {"label": "Asal Hatchery Benur", "value": "Hatchery Prima Vaname F1"}, {"label": "Jumlah Kincir Air", "value": "8 Unit (1 HP)"}]}}]}]}, {"id": "water", "folder": "03. Laboratorium Kualitas Air & Grafik Tren", "badge": "Water Quality Lab", "description": "Pencatatan dan analitik parameter kualitas air harian: Fisika (DO malam/siang, suhu, pH, salinitas, kecerahan), Kimia (NH4, NO2, NO3, PO4, Alkalinitas, TOM), Biologi (Plankton), serta agregasi grafik tren.", "endpoints": [{"id": "water-fisika-create", "title": "Simpan Pengukuran Air Fisika (Pagi / Siang / Malam)", "method": "POST", "path": "/data-kualitas-air/simpanKualitasAirFisika", "auth": true, "summary": "Menyimpan log lapangan parameter fisika air kolam per DOC mencakup Salinitas, Suhu, pH, Dissolved Oxygen (DO siang & malam), Tinggi Air, Kecerahan, Warna Air, dan Cuaca.", "backend_note": "Memvalidasi range biologis (misal pH 0–14, DO >= 0) dan otomatis menandai flag peringatan dini apabila DO malam turun di bawah ambang kritis 4.0 mg/L.", "body": {"no_user": "USR-014", "id_petak_kualitas_air_fisika": "PTK-A01", "nama_petak_kualitas_air_fisika": "Petak A1", "tanggal_kualitas_air_fisika": "2025-02-20", "doc_kualitas_air_fisika": "64", "cycle_kualitas_air_fisika": "3", "salinitas_pagi_kualitas_air_fisika": "26.5", "salinitas_siang_kualitas_air_fisika": "27.0", "suhu_pagi_kualitas_air_fisika": "28.4", "suhu_siang_kualitas_air_fisika": "30.1", "ph_pagi_kualitas_air_fisika": "7.85", "ph_siang_kualitas_air_fisika": "8.15", "do_siang_kualitas_air_fisika": "6.20", "do_malam_kualitas_air_fisika": "4.85", "tinggi_air_pagi_kualitas_air_fisika": "135", "tinggi_air_siang_kualitas_air_fisika": "135", "kecerahan_pagi_kualitas_air_fisika": "35", "kecerahan_siang_kualitas_air_fisika": "32", "warna_air_pagi_kualitas_air_fisika": "HIJAU_COKLAT", "warna_air_siang_kualitas_air_fisika": "HIJAU_COKLAT", "cuaca_pagi_kualitas_air_fisika": "CERAH", "cuaca_siang_kualitas_air_fisika": "BERAWAN"}, "params_doc": [{"in": "body", "name": "id_petak_kualitas_air_fisika", "type": "string", "required": true, "desc": "ID petak kolam"}, {"in": "body", "name": "tanggal_kualitas_air_fisika", "type": "date (YYYY-MM-DD)", "required": true, "desc": "Tanggal pencatatan lapangan"}, {"in": "body", "name": "doc_kualitas_air_fisika", "type": "numeric", "required": true, "desc": "Day of Culture (umur hari budidaya)"}, {"in": "body", "name": "ph_pagi / ph_siang", "type": "decimal", "required": true, "desc": "Derajat keasaman air pagi & siang"}, {"in": "body", "name": "do_siang / do_malam", "type": "decimal", "required": true, "desc": "Kadar oksigen terlarut (mg/L)"}], "examples": [{"name": "200 OK — Data Fisika Tersimpan", "status": 200, "status_text": "OK", "body": {"status": "success", "message": "Data kualitas air fisika Petak A1 (DOC 64) berhasil disimpan.", "data": {"no_data_fisika": "FIS-20250220-001", "evaluasi_status": "OPTIMAL"}}}]}, {"id": "water-kimia-create", "title": "Simpan Hasil Uji Laboratorium Kimia Air", "method": "POST", "path": "/data-kualitas-air/simpanKualitasAirKimia", "auth": true, "summary": "Menyimpan parameter kimia air hasil uji laboratorium tambak: Amonium (NH4), Nitrit (NO2), Nitrat (NO3), Fosfat (PO4) sesi pagi & siang, serta Alkalinitas dan Total Organic Matter (TOM).", "backend_note": "Mencegah duplikasi input tanggal & siklus yang sama pada petak yang sama melalui composite unique constraint check (`id_petak`, `cycle`, `tanggal`).", "body": {"no_user": "USR-014", "id_petak_kualitas_air_kimia": "PTK-A01", "nama_petak_kualitas_air_kimia": "Petak A1", "tanggal_kualitas_air_kimia": "2025-02-20", "doc_kualitas_air_kimia": "64", "cycle_kualitas_air_kimia": "3", "alkalinitas_kualitas_air_kimia": "142", "tom_kualitas_air_kimia": "68.5", "nh4_pagi_kualitas_air_kimia": "0.04", "nh4_siang_kualitas_air_kimia": "0.05", "no2_pagi_kualitas_air_kimia": "0.12", "no2_siang_kualitas_air_kimia": "0.15", "no3_pagi_kualitas_air_kimia": "4.20", "no3_siang_kualitas_air_kimia": "4.50", "po4_pagi_kualitas_air_kimia": "0.35", "po4_siang_kualitas_air_kimia": "0.38"}, "params_doc": [{"in": "body", "name": "id_petak_kualitas_air_kimia", "type": "string", "required": true, "desc": "ID petak kolam"}, {"in": "body", "name": "alkalinitas_kualitas_air_kimia", "type": "decimal", "required": true, "desc": "Kadar Alkalinitas total (ppm CaCO3)"}, {"in": "body", "name": "tom_kualitas_air_kimia", "type": "decimal", "required": true, "desc": "Total Organic Matter / Bahan Organik (ppm)"}, {"in": "body", "name": "nh4 / no2 / no3 / po4 (pagi & siang)", "type": "decimal", "required": true, "desc": "Konsentrasi senyawa kimia terlarut (mg/L)"}], "examples": [{"name": "200 OK — Data Kimia Tersimpan", "status": 200, "status_text": "OK", "body": {"status": "success", "message": "Data laboratorium kimia air berhasil disimpan.", "data": {"no_data_kimia": "KIM-20250220-008", "flag_amonia": "AMAN"}}}, {"name": "422 Unprocessable Entity — Duplikasi Tanggal / Format Salah", "status": 422, "status_text": "Unprocessable Entity", "body": {"status": "error", "message": "Data kimia untuk Petak A1 pada tanggal 2025-02-20 sudah tercatat. Gunakan fitur Update jika ingin merevisi hasil lab."}}]}, {"id": "water-chart", "title": "Agregasi Time-Series Grafik Kualitas Air", "method": "GET", "path": "/data-kualitas-air/getDataGrafikAir", "auth": true, "summary": "Menyajikan dataset time-series multi-parameter sepanjang 1 siklus penuh (DOC 1 s/d berjalan) lengkap dengan garis batas aman minimum & maksimum untuk dirender menjadi grafik interaktif di mobile.", "backend_note": "Menggunakan optimasi raw SQL projection dengan composite index `(id_petak, siklus_petak, tanggal)` sehingga penarikan 90+ titik data multi-parameter tetap di bawah 50ms.", "query": [{"name": "id_petak", "example": "PTK-A01", "required": true, "desc": "ID petak kolam"}, {"name": "nama_petak", "example": "Petak A1", "required": true, "desc": "Nama petak"}, {"name": "siklus_petak", "example": "3", "required": true, "desc": "Nomor siklus budidaya"}, {"name": "tipedataair", "example": "kimia", "required": true, "desc": "Kategori parameter: `fisika`, `kimia`, atau `biologi`"}, {"name": "parameter", "example": "nh4_pagi,no2_pagi,alkalinitas", "required": true, "desc": "Daftar kode parameter dipisahkan koma"}], "params_doc": [{"in": "query", "name": "id_petak", "type": "string", "required": true, "desc": "ID petak kolam"}, {"in": "query", "name": "siklus_petak", "type": "string", "required": true, "desc": "Nomor siklus aktif/riwayat"}, {"in": "query", "name": "tipedataair", "type": "enum", "required": true, "desc": "Jenis data: `fisika`, `kimia`, atau `biologi`"}, {"in": "query", "name": "parameter", "type": "csv string", "required": true, "desc": "Kode parameter yang dipilih user untuk diplot bersamaan"}], "examples": [{"name": "200 OK — Time-Series Chart Dataset", "status": 200, "status_text": "OK", "body": {"status": "success", "meta": {"id_petak": "PTK-A01", "siklus": 3, "kategori": "kimia"}, "labels_doc": ["DOC 58", "DOC 60", "DOC 62", "DOC 64"], "thresholds": {"nh4_pagi": {"max_safe": 0.1, "unit": "mg/L"}, "no2_pagi": {"max_safe": 0.5, "unit": "mg/L"}}, "series": [{"key": "nh4_pagi", "label": "NH4 Pagi (mg/L)", "values": [0.03, 0.04, 0.06, 0.04]}, {"key": "no2_pagi", "label": "NO2 Pagi (mg/L)", "values": [0.09, 0.11, 0.14, 0.12]}, {"key": "alkalinitas", "label": "Alkalinitas (ppm)", "values": [138, 140, 136, 142]}]}}]}]}, {"id": "treatment", "folder": "04. Engine Analisa & Rekomendasi Treatment", "badge": "Smart Treatment Engine", "description": "Mesin analisa kelengkapan parameter air harian dan penyusunan rencana tindakan korektif (Chemical, Biological, Physical Treatment & Feeding Mixture).", "endpoints": [{"id": "treatment-check-air", "title": "Validasi & Analisa Kelengkapan Data Air sebelum Treatment", "method": "GET", "path": "/data-petak/getDataAirPetakTreatment", "auth": true, "summary": "Memeriksa apakah seluruh data lab (Fisika, Kimia, Biologi) pada tanggal target sudah lengkap sebelum sistem menghasilkan diagnosis & draf rekomendasi treatment kolam.", "backend_note": "Mengembalikan tri-state status (`true` lengkap, `'partial'` beserta array `missing` parameter yang belum diinput teknisi, atau `false`), memudahkan UI Flutter menampilkan banner peringatan presisi.", "query": [{"name": "id_petak", "example": "PTK-A01", "required": true, "desc": "ID petak kolam"}, {"name": "nama_petak", "example": "Petak A1", "required": true, "desc": "Nama petak"}, {"name": "id_lokasi", "example": "LOK-SDA-01", "required": true, "desc": "ID lokasi tambak"}, {"name": "tgl_treatment", "example": "2025-02-20", "required": true, "desc": "Tanggal analisa (YYYY-MM-DD)"}], "params_doc": [{"in": "query", "name": "id_petak", "type": "string", "required": true, "desc": "ID petak kolam"}, {"in": "query", "name": "tgl_treatment", "type": "date", "required": true, "desc": "Tanggal acuan data kualitas air"}], "examples": [{"name": "200 OK — Data Lengkap & Rekomendasi Siap", "status": 200, "status_text": "OK", "body": {"status": true, "message": "Seluruh parameter Fisika, Kimia, dan Plankton lengkap. Rekomendasi treatment siap ditinjau.", "data": {"chemical_treatment": [{"nama_bahan": "Kapur Dolomit", "dosis": "15 ppm (37.5 Kg)", "waktu_aplikasi": "20:00 WIB", "catatan": "Stabilisasi alkalinitas malam"}], "biological_treatment": [{"nama_bahan": "Probiotik Bacillus sp.", "dosis": "2 ppm (5 Liter)", "waktu_aplikasi": "09:00 WIB", "catatan": "Fermentasi molase 24 jam"}], "physical_treatment": [{"tindakan": "Sifon Dasar Sentral & Pergantian Air 10%", "target": "Menurunkan TOM < 65 ppm"}], "feeding_program": [{"nama_bahan": "Vitamin C + Imunostimulan", "dosis": "3 gr / Kg Pakan", "frekuensi": "Pakan ke-2 & ke-3"}], "additional_plan": [], "conditional_treatment": []}}}, {"name": "200 OK — Status Partial (Ada Parameter Belum Diinput)", "status": 200, "status_text": "OK", "body": {"status": "partial", "message": "Sebagian parameter kualitas air belum diinput hari ini", "missing": ["Data Biologi (Kepadatan Plankton)", "DO Malam"], "data": null}}]}, {"id": "treatment-save", "title": "Simpan Rencana Eksekusi Treatment Petak", "method": "POST", "path": "/data-treatment/simpanTreatmentTemp", "auth": true, "summary": "Menyimpan item tindakan treatment (bahan probiotik/kapur, takaran dosis, jadwal aplikasi) ke dalam rencana kerja harian teknisi kolam.", "backend_note": "Terhubung dengan master bahan gudang (`id_bahan`) sehingga pemakaian bahan treatment otomatis siap dipotongkan ke mutasi stok keluar dan perhitungan biaya petak.", "body": {"id_petak": "PTK-A01", "nama_petak": "Petak A1", "tgl_treatment": "2025-02-20", "kategori_treatment": "biological_treatment", "id_bahan": "BHN-PRO-04", "nama_bahan": "Probiotik AquaBacillus Plus", "dosis": "5", "satuan": "Liter", "jam_aplikasi": "09:00", "keterangan": "Aplikasikan merata di depan kincir aktif"}, "params_doc": [{"in": "body", "name": "id_petak", "type": "string", "required": true, "desc": "ID petak kolam"}, {"in": "body", "name": "kategori_treatment", "type": "enum", "required": true, "desc": "`chemical_treatment`, `biological_treatment`, `physical_treatment`, `feeding_program`"}, {"in": "body", "name": "id_bahan", "type": "string", "required": false, "desc": "ID bahan dari master inventori gudang"}, {"in": "body", "name": "dosis", "type": "numeric", "required": true, "desc": "Jumlah dosis pemakaian"}], "examples": [{"name": "200 OK — Item Treatment Tersimpan", "status": 200, "status_text": "OK", "body": {"status": "success", "message": "Rencana biological treatment berhasil ditambahkan ke jadwal Petak A1."}}]}]}, {"id": "sampling", "folder": "05. Pakan, Sampling Pertumbuhan (ABW/ADG) & Panen", "badge": "Feed & Growth Sampling", "description": "Monitoring konsumsi pakan harian, pencatatan sampling pertumbuhan udang (ABW, ADG, Size, SR%, Biomassa), serta rekapitulasi panen parsial & total.", "endpoints": [{"id": "sampling-create", "title": "Simpan Data Sampling Pertumbuhan Udang (ABW & Biomassa)", "method": "POST", "path": "/data-petak/simpanDataSampling", "auth": true, "summary": "Mencatat hasil jala/anco sampling mingguan untuk menghitung Average Body Weight (ABW), Average Daily Gain (ADG), Size (ekor/kg), Survival Rate (SR%), estimasi Biomassa, dan akumulasi pakan (FCR).", "backend_note": "Melakukan cross-validation rumus kalkulasi di sisi server (`ABW = berat / jumlah`, `Size = 1000 / ABW`) agar data analitik FCR tidak rusak akibat manipulasi client payload.", "body": {"tanggal": "2025-02-20", "doc": "64", "id_petak": "PTK-A01", "nama_petak": "Petak A1", "siklus": "3", "metode": "Jala Tebar (4 Titik)", "spot": "4", "berat": "1840", "jumlah": "148", "abw": "12.43", "adg": "0.28", "size": "80.5", "populasi": "242000", "sr": "88.0", "biomas": "2647.10", "ph": "7.90", "pakan_komulatif": "3490.5"}, "params_doc": [{"in": "body", "name": "id_petak", "type": "string", "required": true, "desc": "ID petak kolam"}, {"in": "body", "name": "doc", "type": "integer", "required": true, "desc": "Umur hari budidaya (DOC)"}, {"in": "body", "name": "berat / jumlah", "type": "decimal / int", "required": true, "desc": "Total berat sampel (gram) dan jumlah ekor udang tertangkap"}, {"in": "body", "name": "abw / adg / size", "type": "decimal", "required": true, "desc": "Average Body Weight (gr), pertambahan berat harian (gr/hari), dan size (ekor/kg)"}, {"in": "body", "name": "biomas / pakan_komulatif", "type": "decimal", "required": true, "desc": "Estimasi biomassa kolam (Kg) & total pakan kumulatif (Kg)"}], "examples": [{"name": "200 OK — Sampling Berhasil Disimpan", "status": 200, "status_text": "OK", "body": {"status": "success", "message": "Data sampling pertumbuhan Petak A1 (DOC 64) berhasil disimpan.", "data": {"no_sampling": "SMP-20250220-012", "estimasi_fcr": 1.32}}}]}, {"id": "panen-list", "title": "Rekapitulasi Panen Parsial & Panen Raya", "method": "GET", "path": "/data-panen-parsial/getDataPanenParisial", "auth": true, "summary": "Mengambil daftar riwayat panen parsial (penjarangan biomassa) maupun panen akhir beserta tonase, size udang saat panen, dan nilai penjualan.", "backend_note": "Mendukung infinite-scroll pagination (`limit` & `offset`) serta filter per `siklus` untuk efisiensi memori di perangkat mobile lapangan.", "query": [{"name": "lokasi_id", "example": "LOK-SDA-01", "required": true, "desc": "ID site lokasi tambak"}, {"name": "petak_id", "example": "PTK-A01", "required": true, "desc": "ID petak kolam"}, {"name": "nama_petak", "example": "Petak A1", "required": true, "desc": "Nama petak"}, {"name": "siklus", "example": "3", "required": false, "desc": "Filter siklus budidaya"}, {"name": "limit", "example": "10", "required": false, "desc": "Jumlah baris per halaman"}, {"name": "offset", "example": "0", "required": false, "desc": "Offset pagination"}], "params_doc": [{"in": "query", "name": "lokasi_id / petak_id", "type": "string", "required": true, "desc": "Filter lokasi dan petak"}, {"in": "query", "name": "siklus", "type": "string", "required": false, "desc": "Nomor siklus budidaya"}, {"in": "query", "name": "limit / offset", "type": "integer", "required": false, "desc": "Kontrol paginasi data"}], "examples": [{"name": "200 OK — Riwayat Panen Parsial", "status": 200, "status_text": "OK", "body": {"status": "success", "data": [{"id_panen": "PNN-20250215-01", "tanggal_panen": "2025-02-15", "doc": 59, "siklus": "3", "tipe_panen": "Parsial 1", "tonase_kg": 620.5, "size_panen": 88, "harga_per_kg": 64000, "total_pendapatan": 39712000, "pembeli": "CV. Bahari Sejahtera Cold Storage"}]}}]}]}, {"id": "inventory", "folder": "06. Inventori Gudang & Faktur Stok Masuk", "badge": "Warehouse & Procurement", "description": "Manajemen pengadaan pakan, probiotik, kapur, dan peralatan tambak dengan dukungan multi-item faktur, pajak, diskon, dan integrasi otomatis ke buku piutang supplier.", "endpoints": [{"id": "stok-masuk-create", "title": "Input Faktur Pembelian & Stok Masuk Multi-Item", "method": "POST", "path": "/data-stok/tambahStokBahan", "auth": true, "summary": "Mencatat penerimaan stok barang dari supplier lengkap dengan nomor faktur, rincian multi-item (`items[]`), diskon, PPN, biaya kirim, uang muka (DP), dan skema pembayaran (`Lunas` atau `Cicil`).", "backend_note": "Dieksekusi dalam `DB::transaction()` ketat: (1) menyimpan header faktur pembelian, (2) melakukan batch insert detail barang, (3) menambah saldo stok kartu gudang per lokasi, dan (4) otomatis membuat buku hutang/piutang supplier bila status `Cicil`.", "body": {"no_faktur": "INV/SUP-PAKAN/2025/0291", "tanggal_faktur": "2025-02-19", "tanggal_pengiriman": "2025-02-20", "id_lokasi": "LOK-SDA-01", "id_supplier": "SUP-003", "jenis_surat": "Faktur Pajak & Surat Jalan", "kategori_barang": ["PAKAN", "PROBIOTIK"], "pilihan_pembayaran": "Cicil", "metode_pembayaran": "Transfer", "no_rekening": "BCA 0881928371 a/n PT Pakan Nusantara", "biaya_lain": 250000, "uang_muka": 15000000, "total_bayar_akhir": 43650000, "sisa_bayar": 28650000, "items": [{"id_bahan": "BHN-PKN-02", "nama_bahan": "Pakan Udang Crumble Starter #2 (25 Kg)", "is_manual_bahan": 0, "jenis": "Pakan Utama", "satuan": "Sak", "jumlah": 100, "harga": 395000, "subtotal": 39500000, "diskon": 500000, "pajak": 0, "total": 39000000}, {"id_bahan": "BHN-PRO-04", "nama_bahan": "Probiotik AquaBacillus Plus (Jerigen 20L)", "is_manual_bahan": 0, "jenis": "Probiotik Air", "satuan": "Jerigen", "jumlah": 10, "harga": 440000, "subtotal": 4400000, "diskon": 0, "pajak": 0, "total": 4400000}], "keterangan": "Pengiriman tahap 2 untuk stok pakan Blok A"}, "params_doc": [{"in": "body", "name": "no_faktur", "type": "string", "required": true, "desc": "Nomor resmi faktur supplier"}, {"in": "body", "name": "id_supplier / id_lokasi", "type": "string", "required": true, "desc": "ID supplier pengirim dan site gudang penerima"}, {"in": "body", "name": "pilihan_pembayaran", "type": "enum", "required": true, "desc": "`Lunas` (sisa_bayar wajib 0) atau `Cicil` (masuk modul hutang/piutang)"}, {"in": "body", "name": "items", "type": "array<object>", "required": true, "desc": "Daftar rincian bahan, kuantitas, harga satuan, diskon, pajak, dan subtotal"}], "examples": [{"name": "200 OK — Faktur & Stok Gudang Tersimpan", "status": 200, "status_text": "OK", "body": {"status": "success", "message": "Stok masuk berhasil dicatat dan saldo kartu hutang supplier telah diperbarui.", "data": {"id_pembelian": "PBL-20250219-044", "total_item_masuk": 2, "sisa_tagihan": 28650000}}}, {"name": "422 Unprocessable Entity — Inkonsistensi Pembayaran Lunas", "status": 422, "status_text": "Unprocessable Entity", "body": {"status": "error", "message": "Validasi transaksi gagal: Jika pilihan pembayaran Lunas, sisa bayar harus Rp 0."}}]}]}, {"id": "finance", "folder": "07. Keuangan Operasional & Pembayaran Faktur", "badge": "Farm Finance & Ledger", "description": "Pelacakan HPP / biaya pemakaian bahan per petak harian serta manajemen pelunasan bertahap (cicilan) faktur supplier.", "endpoints": [{"id": "finance-biaya", "title": "Rekap Biaya Pemakaian Bahan Operasional per Petak", "method": "GET", "path": "/data-keuangan/getDataBiaya", "auth": true, "summary": "Menampilkan rincian valuasi biaya harian pemakaian pakan, kapur, dan probiotik per petak berdasarkan harga beli rata-rata tertimbang (HPP bahan).", "backend_note": "JOIN teroptimasi antara tabel mutasi `stok_keluar`, `master_bahan`, dan `petak` dengan filter rentang tanggal fleksibel untuk mengontrol burn-rate biaya budidaya.", "query": [{"name": "limit", "example": "10", "required": false, "desc": "Batas baris data"}, {"name": "offset", "example": "0", "required": false, "desc": "Offset pagination"}, {"name": "tgl_awal", "example": "2025-02-01", "required": false, "desc": "Filter mulai tanggal (YYYY-MM-DD)"}, {"name": "tgl_akhir", "example": "2025-02-20", "required": false, "desc": "Filter sampai tanggal (YYYY-MM-DD)"}, {"name": "petak", "example": "Petak A1", "required": false, "desc": "Filter spesifik nama petak"}], "params_doc": [{"in": "query", "name": "tgl_awal / tgl_akhir", "type": "date", "required": false, "desc": "Rentang tanggal pemakaian bahan"}, {"in": "query", "name": "petak", "type": "string", "required": false, "desc": "Filter biaya per petak kolam"}], "examples": [{"name": "200 OK — Rincian Biaya Operasional Petak", "status": 200, "status_text": "OK", "body": {"status": "success", "data": [{"tanggal": "2025-02-20", "doc": 64, "nama_petak": "Petak A1", "nama_bahan": "Pakan Udang Crumble Starter #2", "satuan_bahan": "Kg", "total_pemakaian": 85.0, "harga_satuan": 15600, "harga": 1326000}, {"tanggal": "2025-02-20", "doc": 64, "nama_petak": "Petak A1", "nama_bahan": "Probiotik AquaBacillus Plus", "satuan_bahan": "Liter", "total_pemakaian": 5.0, "harga_satuan": 22000, "harga": 110000}]}}]}, {"id": "finance-piutang-detail", "title": "Detail Faktur Tagihan & Riwayat Cicilan Supplier", "method": "GET", "path": "/data-keuangan/getDetailPiutang", "auth": true, "summary": "Mengambil struktur lengkap sebuah faktur pembelian yang belum lunas: informasi header faktur, daftar item barang yang dibeli, serta histori pembayaran cicilan sebelumnya.", "backend_note": "Menggabungkan 3 relasi (`header`, `barang`, `riwayat`) dalam satu payload terstruktur untuk merender halaman detail tagihan & form cicilan secara instan.", "query": [{"name": "id_pembelian", "example": "PBL-20250219-044", "required": true, "desc": "ID transaksi faktur pembelian"}], "params_doc": [{"in": "query", "name": "id_pembelian", "type": "string", "required": true, "desc": "ID unik transaksi faktur pembelian"}], "examples": [{"name": "200 OK — Detail Faktur & Histori Cicilan", "status": 200, "status_text": "OK", "body": {"status": "success", "data": {"header": {"id_pembelian": "PBL-20250219-044", "no_faktur": "INV/SUP-PAKAN/2025/0291", "nama_supplier": "PT. Pakan Nusantara Makmur", "tgl_faktur": "2025-02-19", "nama_lokasi": "AquaSmart Farm — Blok Delta Sidoarjo", "total_tagihan": 43650000, "total_terbayar": 15000000, "sisa_bayar": 28650000, "status": false}, "barang": [{"nama_barang": "Pakan Udang Crumble Starter #2 (25 Kg)", "jumlah": 100, "satuan": "Sak", "harga_satuan": "Rp 395.000", "total_harga": "Rp 39.000.000"}, {"nama_barang": "Probiotik AquaBacillus Plus (20L)", "jumlah": 10, "satuan": "Jerigen", "harga_satuan": "Rp 440.000", "total_harga": "Rp 4.400.000"}], "riwayat": [{"tanggal": "2025-02-19", "nominal": 15000000, "metode": "Transfer", "keterangan": "Uang Muka (DP)"}]}}}]}, {"id": "finance-piutang-pay", "title": "Catat Pembayaran Cicilan / Pelunasan Faktur", "method": "POST", "path": "/data-keuangan/simpanPembayaranPiutang", "auth": true, "summary": "Mencatat transaksi pembayaran cicilan atau pelunasan atas suatu faktur pembelian dan otomatis meng-update status `LUNAS` apabila sisa tagihan mencapai Rp 0.", "backend_note": "Menggunakan row-level locking (`SELECT ... FOR UPDATE`) saat mengurangi `sisa_bayar` untuk mencegah race-condition atau kelebihan bayar (overpayment).", "body": {"id_pembelian": "PBL-20250219-044", "tanggal": "2025-02-22", "nominal": "15000000", "metode": "Transfer", "no_rekening": "BCA 0881928371", "keterangan": "Pembayaran termin ke-2"}, "params_doc": [{"in": "body", "name": "id_pembelian", "type": "string", "required": true, "desc": "ID transaksi faktur pembelian"}, {"in": "body", "name": "tanggal", "type": "date (YYYY-MM-DD)", "required": true, "desc": "Tanggal bayar"}, {"in": "body", "name": "nominal", "type": "numeric string", "required": true, "desc": "Nominal pembayaran dalam Rupiah (tidak boleh melebihi sisa tagihan)"}, {"in": "body", "name": "metode", "type": "enum", "required": true, "desc": "`Cash` atau `Transfer`"}], "examples": [{"name": "200 OK — Pembayaran Tercatat", "status": 200, "status_text": "OK", "body": {"status": "success", "message": "Pembayaran sebesar Rp 15.000.000 berhasil dicatat.", "data": {"sisa_tagihan_terbaru": 13650000, "is_lunas": false}}}, {"name": "422 Unprocessable Entity — Nominal Melebihi Sisa Hutang", "status": 422, "status_text": "Unprocessable Entity", "body": {"status": "error", "message": "Nominal pembayaran (Rp 35.000.000) melebihi sisa tagihan faktur saat ini (Rp 28.650.000)."}}]}]}, {"id": "report", "folder": "08. Engine Export Laporan Dinamis (Binary Stream)", "badge": "Dynamic Reporting", "description": "Arsitektur konfigurasi filter laporan dinamis (schema-driven UI) dan generator file laporan Excel/PDF lintas modul operasional.", "endpoints": [{"id": "report-schema", "title": "Schema Konfigurasi Jenis & Filter Laporan Dinamis", "method": "GET", "path": "/utils/getListLaporan", "auth": true, "summary": "Mengirimkan daftar katalog laporan beserta definisi skema input filter (`date`, `number`, `dropdown` beserta dependency antar-field) agar aplikasi Flutter merender form filter secara dinamis.", "backend_note": "Pola Server-Driven UI: ketika tim manajemen menambah jenis laporan baru di backend Laravel, menu laporan & form filternya otomatis muncul di aplikasi Flutter tanpa update kode mobile.", "params_doc": [], "examples": [{"name": "200 OK — Katalog & Skema Filter Laporan", "status": 200, "status_text": "OK", "body": {"status": "success", "data": [{"kode": "LAP_KUALITAS_AIR_SIKLUS", "nama": "Laporan Lengkap Kualitas Air & Treatment per Siklus", "filter": [{"key": "id_petak", "label": "Pilih Petak", "type": "dropdown_petak", "required": true}, {"key": "siklus", "label": "Siklus Ke-", "type": "number", "default": 3, "required": true}, {"key": "tanggal_awal", "label": "Dari Tanggal", "type": "date", "required": false}, {"key": "tanggal_akhir", "label": "Sampai Tanggal", "type": "date", "required": false}]}, {"kode": "LAP_BIAYA_HPP_PETAK", "nama": "Laporan Rekapitulasi Biaya & HPP Panen", "filter": [{"key": "kategori", "label": "Kategori Bahan", "type": "select", "default": "semua", "required": true}]}]}}]}, {"id": "report-export", "title": "Generate & Download File Laporan (Binary Octet-Stream)", "method": "POST", "path": "/laporan/exportAllLaporan", "auth": true, "summary": "Memproses agregasi laporan berdasarkan `kode` dan parameter `filter` dinamis, lalu mengalirkan (stream) file `.xlsx` siap cetak ke perangkat mobile maupun web.", "backend_note": "Menggunakan chunked query cursor untuk menjaga pemakaian RAM server tetap rendah saat mengekspor ribuan baris log kualitas air & mutasi stok ke binary stream `application/octet-stream`.", "body": {"kode": "LAP_KUALITAS_AIR_SIKLUS", "format": "excel", "filter": {"id_lokasi": "LOK-SDA-01", "id_petak": "PTK-A01", "siklus": 3, "tanggal_awal": "2025-01-01", "tanggal_akhir": "2025-02-20", "kategori": "semua"}}, "params_doc": [{"in": "body", "name": "kode", "type": "string", "required": true, "desc": "Kode unik laporan dari katalog `/utils/getListLaporan`"}, {"in": "body", "name": "format", "type": "enum", "required": true, "desc": "Format dokumen keluaran (`excel` / `pdf`)"}, {"in": "body", "name": "filter", "type": "object", "required": true, "desc": "Objek key-value dinamis sesuai konfigurasi filter laporan"}], "examples": [{"name": "200 OK — Binary Excel Stream (.xlsx)", "status": 200, "status_text": "OK", "is_binary": true, "body": "[Binary Stream: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet — Size: 48.2 KB — Filename: Laporan_Operasional_AquaSmart_2025.xlsx]"}, {"name": "422 Unprocessable Entity — Filter Siklus Tidak Valid", "status": 422, "status_text": "Unprocessable Entity", "body": {"status": "error", "message": "Filter 'siklus' wajib diisi dan harus lebih besar dari 0 untuk laporan ini."}}]}]}];
+    const BASE_URL = "https://api.aquasmart-erp.demo/api";
+
+    let activeEndpointId = API_MODULES[0].endpoints[0].id;
+    let activeCodeTab = "curl";
+    let activeExampleIdx = 0;
+
+    function methodBadgeClass(method) {
+      if (method === 'GET') return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      if (method === 'POST') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      if (method === 'PUT' || method === 'PATCH') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function syntaxHighlightJson(objOrStr) {
+      let jsonStr = typeof objOrStr === 'string' ? objOrStr : JSON.stringify(objOrStr, null, 2);
+      jsonStr = escapeHtml(jsonStr);
+      return jsonStr.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+        let cls = 'json-number';
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) {
+            cls = 'json-key';
+          } else {
+            cls = 'json-string';
+          }
+        } else if (/true|false/.test(match)) {
+          cls = 'json-boolean';
+        } else if (/null/.test(match)) {
+          cls = 'json-null';
+        }
+        return '<span class="' + cls + '">' + match + '</span>';
+      });
+    }
+
+    function findEndpoint(epId) {
+      for (const mod of API_MODULES) {
+        for (const ep of mod.endpoints) {
+          if (ep.id === epId) return { mod, ep };
+        }
+      }
+      return { mod: API_MODULES[0], ep: API_MODULES[0].endpoints[0] };
+    }
+
+    function buildFullUrl(ep) {
+      let url = BASE_URL + ep.path;
+      if (ep.query && ep.query.length) {
+        const qs = ep.query.map(q => `${encodeURIComponent(q.name)}=${encodeURIComponent(q.example)}`).join('&');
+        url += '?' + qs;
+      }
+      return url;
+    }
+
+    function buildCurlSnippet(ep) {
+      const fullUrl = buildFullUrl(ep);
+      let lines = [`curl -X ${ep.method} "${fullUrl}"`];
+      lines.push(`  -H "Accept: application/json"`);
+      if (ep.auth !== false) {
+        lines.push(`  -H "Authorization: Bearer {{access_token}}"`);
+      }
+      if (ep.body) {
+        lines.push(`  -H "Content-Type: application/json"`);
+        const bodyPretty = JSON.stringify(ep.body, null, 2).split('\n').join('\n  ');
+        lines.push(`  -d '${bodyPretty}'`);
+      }
+      return lines.join(' \\\n');
+    }
+
+    function buildFlutterSnippet(ep) {
+      const hasQuery = ep.query && ep.query.length > 0;
+      let uriCode = `Uri.parse('${BASE_URL}${ep.path}')`;
+      if (hasQuery) {
+        const qPairs = ep.query.map(q => `  '${q.name}': '${q.example}',`).join('\n');
+        uriCode = `Uri.parse('${BASE_URL}${ep.path}').replace(queryParameters: {\n${qPairs}\n})`;
+      }
+
+      let headers = [`  'Accept': 'application/json',`];
+      if (ep.auth !== false) headers.push(`  'Authorization': 'Bearer $token',`);
+      if (ep.body) headers.push(`  'Content-Type': 'application/json',`);
+
+      if (ep.method === 'GET') {
+        return `final uri = ${uriCode};\n\nfinal response = await http.get(\n  uri,\n  headers: {\n  ${headers.join('\n  ')}\n  },\n);\n\nif (response.statusCode == 200) {\n  final json = jsonDecode(response.body);\n  return json;\n}`;
+      } else {
+        const payload = JSON.stringify(ep.body || {}, null, 2);
+        return `final payload = ${payload};\n\nfinal response = await http.post(\n  ${uriCode},\n  headers: {\n  ${headers.join('\n  ')}\n  },\n  body: jsonEncode(payload),\n).timeout(const Duration(seconds: 20));\n\nif (response.statusCode == 200) {\n  return jsonDecode(response.body);\n}`;
+      }
+    }
+
+    function renderSidebar(filterText = '') {
+      const nav = document.getElementById('sidebar-nav');
+      const kw = filterText.trim().toLowerCase();
+      let html = '';
+
+      API_MODULES.forEach(mod => {
+        const filteredEps = mod.endpoints.filter(ep => {
+          if (!kw) return true;
+          return (
+            ep.title.toLowerCase().includes(kw) ||
+            ep.path.toLowerCase().includes(kw) ||
+            mod.folder.toLowerCase().includes(kw) ||
+            ep.summary.toLowerCase().includes(kw)
+          );
+        });
+
+        if (filteredEps.length === 0) return;
+
+        html += `
+          <div class="space-y-1.5">
+            <div class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+              <span>${escapeHtml(mod.folder)}</span>
+            </div>
+            <div class="space-y-1">
+              ${filteredEps.map(ep => {
+                const isActive = ep.id === activeEndpointId;
+                const activeCls = isActive
+                  ? 'bg-blue-600/20 border-blue-500/50 text-white shadow-sm'
+                  : 'bg-transparent border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-200';
+                return `
+                  <button onclick="selectEndpoint('${ep.id}')" class="w-full text-left px-2.5 py-2 rounded-xl border transition-all flex items-start gap-2 ${activeCls}">
+                    <span class="font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded border mt-0.5 flex-shrink-0 ${methodBadgeClass(ep.method)}">${ep.method}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-semibold truncate">${escapeHtml(ep.title)}</div>
+                      <div class="font-mono-code text-[10px] text-slate-500 truncate">${escapeHtml(ep.path)}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      nav.innerHTML = html || `<p class="text-xs text-slate-500 px-2">Tidak ada endpoint yang cocok dengan pencarian.</p>`;
+    }
+
+    function renderEndpointDetail() {
+      const { mod, ep } = findEndpoint(activeEndpointId);
+      if (activeExampleIdx >= ep.examples.length) activeExampleIdx = 0;
+
+      const mobileLabel = document.getElementById('mobile-current-ep-label');
+      if (mobileLabel) mobileLabel.textContent = `[${ep.method}] ${ep.title}`;
+
+      const fullUrl = buildFullUrl(ep);
+      const currentExample = ep.examples[activeExampleIdx];
+
+      let codeContent = '';
+      if (activeCodeTab === 'curl') codeContent = escapeHtml(buildCurlSnippet(ep));
+      else if (activeCodeTab === 'flutter') codeContent = escapeHtml(buildFlutterSnippet(ep));
+      else if (activeCodeTab === 'body') codeContent = ep.body ? syntaxHighlightJson(ep.body) : '<span class="text-slate-500">// Endpoint GET tidak menggunakan Request Body JSON</span>';
+
+      const paramsRows = (ep.params_doc && ep.params_doc.length > 0)
+        ? ep.params_doc.map(p => `
+            <tr class="border-t border-slate-800/80">
+              <td class="py-2.5 px-3 font-mono-code text-xs text-blue-300 whitespace-nowrap">${escapeHtml(p.name)}</td>
+              <td class="py-2.5 px-3">
+                <span class="text-[10px] font-mono-code uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(p.in)}</span>
+              </td>
+              <td class="py-2.5 px-3 font-mono-code text-[11px] text-amber-300 whitespace-nowrap">${escapeHtml(p.type)}</td>
+              <td class="py-2.5 px-3">
+                ${p.required
+                  ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">Wajib</span>'
+                  : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Opsional</span>'}
+              </td>
+              <td class="py-2.5 px-3 text-xs text-slate-300">${escapeHtml(p.desc)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="5" class="py-3 px-3 text-xs text-slate-500">Tidak memerlukan parameter tambahan selain Header Authorization.</td></tr>`;
+
+      const statusBadgeCls = currentExample.status >= 200 && currentExample.status < 300
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+        : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+
+      const responseRendered = currentExample.is_binary
+        ? `<div class="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-xs text-emerald-200 space-y-2 m-3">
+             <div class="font-bold flex items-center gap-2">
+               <span>📦 Binary File Stream Response (application/octet-stream)</span>
+             </div>
+             <p class="text-slate-300 font-mono-code text-[11px]">${escapeHtml(currentExample.body)}</p>
+             <p class="text-[11px] text-slate-400">Di aplikasi Flutter, bytes stream ini langsung ditangkap oleh <code>response.bodyBytes</code> dan disimpan ke perangkat menggunakan helper lintas platform (Mobile & Web).</p>
+           </div>`
+        : `<pre id="response-json-box" class="font-mono-code text-xs leading-relaxed overflow-x-auto p-4">${syntaxHighlightJson(currentExample.body)}</pre>`;
+
+      const safeUrlForAttr = fullUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      const container = document.getElementById('endpoint-detail-container');
+      container.innerHTML = `
+        <!-- LEFT/CENTER COLUMN: SPECIFICATION -->
+        <div class="xl:col-span-7 space-y-5">
+          <!-- Module Breadcrumb & Auth Badge -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-blue-400">${escapeHtml(mod.folder)}</span>
+            ${ep.auth !== false
+              ? `<span class="inline-flex items-center text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                   🔒 Auth: Bearer {{access_token}}
+                 </span>`
+              : `<span class="inline-flex items-center text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                   🌐 Public Endpoint (No Token)
+                 </span>`}
+          </div>
+
+          <!-- Title & Summary -->
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${escapeHtml(ep.title)}</h2>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">${escapeHtml(ep.summary)}</p>
+          </div>
+
+          <!-- Endpoint URL Bar -->
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg border flex-shrink-0 ${methodBadgeClass(ep.method)}">${ep.method}</span>
+              <code class="font-mono-code text-xs sm:text-sm text-slate-200 truncate">${escapeHtml(fullUrl)}</code>
+            </div>
+            <button onclick="copyToClipboard('${safeUrlForAttr}', 'Endpoint URL disalin!')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 flex-shrink-0 transition-colors">
+              Salin
+            </button>
+          </div>
+
+          <!-- Backend Engineering Insight Callout -->
+          <div class="p-4 rounded-2xl bg-blue-950/30 border border-blue-500/30 space-y-1.5">
+            <div class="flex items-center gap-2 text-xs font-bold text-blue-300 uppercase tracking-wider">
+              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Catatan Arsitektur & Logika Backend</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(ep.backend_note)}</p>
+          </div>
+
+          <!-- Parameters & Schema Table -->
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/50 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Parameter & Skema Payload</h3>
+              <span class="text-[11px] text-slate-500 font-mono-code">Accept: application/json</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-950/50 text-[11px] uppercase text-slate-400">
+                    <th class="py-2 px-3">Field</th>
+                    <th class="py-2 px-3">Lokasi</th>
+                    <th class="py-2 px-3">Tipe</th>
+                    <th class="py-2 px-3">Status</th>
+                    <th class="py-2 px-3">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${paramsRows}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Code Integration Tabs (cURL / Flutter Dart / Raw Body) -->
+          <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button onclick="switchCodeTab('curl')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${activeCodeTab === 'curl' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}">cURL</button>
+                <button onclick="switchCodeTab('flutter')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${activeCodeTab === 'flutter' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}">Flutter (Dart Service)</button>
+                ${ep.body ? `<button onclick="switchCodeTab('body')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${activeCodeTab === 'body' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}">JSON Payload</button>` : ''}
+              </div>
+              <button onclick="copyActiveSnippet()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-slate-800 transition-colors">
+                Salin Kode
+              </button>
+            </div>
+            <pre class="font-mono-code text-xs text-slate-200 p-4 overflow-x-auto leading-relaxed">${codeContent}</pre>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: INTERACTIVE MOCK SANDBOX & RESPONSE EXAMPLES -->
+        <div class="xl:col-span-5 space-y-4 xl:sticky xl:top-[76px]">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden shadow-xl">
+            <!-- Sandbox Header -->
+            <div class="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Interactive Response Simulator
+                </span>
+                <span class="text-[11px] text-slate-400">Uji skenario response sukses & validasi error</span>
+              </div>
+              <button id="simulate-btn" onclick="runSimulation()" class="inline-flex items-center px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all">
+                <svg class="w-3.5 h-3.5 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                Simulasikan Request
+              </button>
+            </div>
+
+            <!-- Scenario Selector -->
+            <div class="px-4 py-3 bg-slate-900/90 border-b border-slate-800 space-y-2">
+              <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Pilih Skenario Response (${ep.examples.length} Contoh Tersimpan):</label>
+              <div class="flex flex-col gap-1.5">
+                ${ep.examples.map((ex, idx) => {
+                  const isSel = idx === activeExampleIdx;
+                  const dotColor = ex.status < 300 ? 'bg-emerald-400' : 'bg-rose-400';
+                  return `
+                    <button onclick="selectExample(${idx})" class="text-left px-3 py-2 rounded-xl border text-xs font-medium transition-all flex items-center justify-between ${isSel ? 'bg-slate-800 border-blue-500/60 text-white' : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:text-slate-200'}">
+                      <span class="flex items-center gap-2 truncate">
+                        <span class="w-2 h-2 rounded-full ${dotColor} flex-shrink-0"></span>
+                        <span class="truncate">${escapeHtml(ex.name)}</span>
+                      </span>
+                      <span class="font-mono-code text-[10px] opacity-75 ml-2">${ex.status}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Response Metadata Bar -->
+            <div id="sim-status-bar" class="px-4 py-2.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-code font-bold px-2 py-0.5 rounded border text-[11px] ${statusBadgeCls}">
+                  HTTP ${currentExample.status} ${escapeHtml(currentExample.status_text)}
+                </span>
+                <span id="sim-latency" class="font-mono-code text-[11px] text-slate-400">~42 ms</span>
+              </div>
+              <button onclick="copyCurrentResponse()" class="text-[11px] text-slate-400 hover:text-white transition-colors">
+                Salin JSON
+              </button>
+            </div>
+
+            <!-- Response Payload Viewer -->
+            <div id="sim-response-body" class="bg-slate-950 max-h-[460px] overflow-y-auto">
+              ${responseRendered}
+            </div>
+          </div>
+
+          <!-- Postman Tip Card -->
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400 space-y-2">
+            <div class="font-bold text-slate-200 flex items-center justify-between">
+              <span>💡 Ingin Buka di Aplikasi Postman?</span>
+              <a href="assets/docs/AquaSmart_ERP_API.postman_collection.json" download="AquaSmart_ERP_API.postman_collection.json" class="text-orange-400 hover:underline font-semibold">Unduh File .JSON →</a>
+            </div>
+            <p class="leading-relaxed text-[11px]">
+              File koleksi Postman v2.1 di atas sudah dilengkapi folder 8 modul, environment variable <code class="font-mono-code text-slate-300">{{base_url}}</code>, serta <em>Saved Response Examples</em> untuk pengujian tim Frontend/QA.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    window.selectEndpoint = function(epId) {
+      activeEndpointId = epId;
+      activeExampleIdx = 0;
+      renderSidebar(document.getElementById('search-ep').value);
+      renderEndpointDetail();
+      if (window.innerWidth < 1024) {
+        document.getElementById('api-sidebar').classList.add('hidden');
+      }
+    };
+
+    window.switchCodeTab = function(tab) {
+      activeCodeTab = tab;
+      renderEndpointDetail();
+    };
+
+    window.selectExample = function(idx) {
+      activeExampleIdx = idx;
+      renderEndpointDetail();
+    };
+
+    window.runSimulation = function() {
+      const btn = document.getElementById('simulate-btn');
+      const bodyEl = document.getElementById('sim-response-body');
+      if (!btn || !bodyEl) return;
+
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="w-3.5 h-3.5 mr-1.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Mengirim...`;
+      bodyEl.style.opacity = '0.35';
+
+      const ms = Math.floor(28 + Math.random() * 45);
+      setTimeout(() => {
+        renderEndpointDetail();
+        const newLatency = document.getElementById('sim-latency');
+        if (newLatency) newLatency.textContent = `${ms} ms (Simulated)`;
+        showToast(`Simulasi HTTP selesai (${ms} ms)`);
+      }, 180);
+    };
+
+    window.copyActiveSnippet = function() {
+      const { ep } = findEndpoint(activeEndpointId);
+      let raw = '';
+      if (activeCodeTab === 'curl') raw = buildCurlSnippet(ep);
+      else if (activeCodeTab === 'flutter') raw = buildFlutterSnippet(ep);
+      else if (activeCodeTab === 'body') raw = JSON.stringify(ep.body || {}, null, 2);
+      copyToClipboard(raw, 'Snippet kode berhasil disalin!');
+    };
+
+    window.copyCurrentResponse = function() {
+      const { ep } = findEndpoint(activeEndpointId);
+      const ex = ep.examples[activeExampleIdx];
+      const raw = typeof ex.body === 'string' ? ex.body : JSON.stringify(ex.body, null, 2);
+      copyToClipboard(raw, 'Contoh JSON Response disalin!');
+    };
+
+    window.copyToClipboard = function(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg));
+      } else {
+        showToast(msg);
+      }
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const txt = document.getElementById('toast-text');
+      txt.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderEndpointDetail();
+
+      document.getElementById('search-ep').addEventListener('input', (e) => {
+        renderSidebar(e.target.value);
+      });
+
+      document.getElementById('toggle-arch-btn').addEventListener('click', () => {
+        document.getElementById('arch-banner').classList.toggle('hidden');
+      });
+
+      const mobBtn = document.getElementById('mobile-sidebar-btn');
+      if (mobBtn) {
+        mobBtn.addEventListener('click', () => {
+          document.getElementById('api-sidebar').classList.toggle('hidden');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
