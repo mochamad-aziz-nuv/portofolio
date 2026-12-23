@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e6f6f4"/>
+      <stop offset="50%" stop-color="#f4f8f7"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="jadeHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b4f3f"/>
+      <stop offset="60%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="darkApi" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b4f3f" flood-opacity="0.14"/>
+    </filter>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#0b4f3f" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <circle cx="180" cy="110" r="210" fill="#0d9488" opacity="0.07"/>
+  <circle cx="1040" cy="560" r="250" fill="#0284c7" opacity="0.07"/>
+
+  <!-- ================= RIGHT PANEL: WATER QUALITY & LARAVEL API CARD ================= -->
+  <g filter="url(#cardShadow)" transform="translate(520, 82)">
+    <rect width="600" height="510" rx="28" fill="#ffffff" stroke="#dceae6" stroke-width="2"/>
+
+    <!-- Top Strip -->
+    <rect width="600" height="64" rx="28" fill="#f8fafc"/>
+    <rect y="40" width="600" height="24" fill="#f8fafc"/>
+    <line x1="0" y1="64" x2="600" y2="64" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="30" cy="32" r="6" fill="#f43f5e"/>
+    <circle cx="50" cy="32" r="6" fill="#f59e0b"/>
+    <circle cx="70" cy="32" r="6" fill="#10b981"/>
+    <text x="100" y="37" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Lab Kualitas Air &amp; Analisa NADPS • Petak A1</text>
+    <rect x="462" y="18" width="114" height="28" rx="14" fill="#e6f6f4"/>
+    <text x="519" y="36" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12" font-weight="700" fill="#0b4f3f">● Siklus Ke-3</text>
+
+    <!-- 4 Tabs Pill (Biologi | Fisika | Kimia | Lab Harian) -->
+    <rect x="28" y="84" width="544" height="42" rx="14" fill="#f4f8f7" stroke="#dceae6"/>
+    <text x="95" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#64748b">Biologi</text>
+    <text x="230" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#64748b">Fisika</text>
+    <rect x="300" y="89" width="132" height="32" rx="10" fill="#0f766e"/>
+    <text x="366" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Kimia Air</text>
+    <text x="502" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#64748b">Lab Harian</text>
+
+    <!-- Parameter Cards Row -->
+    <g transform="translate(28, 144)">
+      <rect width="170" height="86" rx="16" fill="#f4f8f7" stroke="#dceae6"/>
+      <text x="16" y="26" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#64748b">NH4 / Amonium</text>
+      <text x="16" y="54" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="22" font-weight="800" fill="#0f172a">0.04 <tspan font-size="12" font-weight="600" fill="#0f766e">mg/L</tspan></text>
+      <text x="16" y="73" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" fill="#10b981">✓ Batas Aman</text>
+
+      <rect x="187" width="170" height="86" rx="16" fill="#f4f8f7" stroke="#dceae6"/>
+      <text x="203" y="26" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#64748b">Alkalinitas Total</text>
+      <text x="203" y="54" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="22" font-weight="800" fill="#0f172a">142 <tspan font-size="12" font-weight="600" fill="#0f766e">ppm</tspan></text>
+      <text x="203" y="73" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" fill="#10b981">✓ Stabil (DOC 64)</text>
+
+      <rect x="374" width="170" height="86" rx="16" fill="#f4f8f7" stroke="#dceae6"/>
+      <text x="390" y="26" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#64748b">DO Oksigen Malam</text>
+      <text x="390" y="54" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="22" font-weight="800" fill="#0f172a">4.85 <tspan font-size="12" font-weight="600" fill="#0284c7">mg/L</tspan></text>
+      <text x="390" y="73" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" fill="#0284c7">● Kincir 8 Unit</text>
+    </g>
+
+    <!-- Trend Line Chart Box -->
+    <g transform="translate(28, 246)">
+      <rect width="544" height="126" rx="18" fill="#ffffff" stroke="#dceae6"/>
+      <text x="18" y="26" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Grafik Tren Kualitas Air &amp; Estimasi ABW (12.4 gr)</text>
+      <line x1="18" y1="98" x2="526" y2="98" stroke="#fecdd3" stroke-dasharray="5,5" stroke-width="1.5"/>
+      <polyline fill="none" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="24,84 115,72 205,76 295,58 395,62 516,46"/>
+      <polyline fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="24,96 115,88 205,83 295,85 395,76 516,70"/>
+      <circle cx="516" cy="46" r="5" fill="#0f766e"/>
+      <circle cx="516" cy="70" r="4.5" fill="#0284c7"/>
+    </g>
+
+    <!-- Dark Laravel REST API Badge Box -->
+    <g transform="translate(28, 388)">
+      <rect width="544" height="96" rx="18" fill="url(#darkApi)"/>
+      <rect x="16" y="16" width="52" height="22" rx="6" fill="#065f46"/>
+      <text x="42" y="31" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#6ee7b7">POST</text>
+      <text x="78" y="31" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#e2e8f0">/api/data-kualitas-air/simpanKualitasAirKimia</text>
+      <rect x="448" y="16" width="80" height="22" rx="6" fill="#1e293b" stroke="#334155"/>
+      <text x="488" y="31" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#34d399">200 OK</text>
+      <text x="16" y="60" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#94a3b8">{"status": "success", "no_data_kimia": "KIM-20250220-008",</text>
+      <text x="16" y="79" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#7dd3fc"> "treatment_nadps": "READY", "auth": "Bearer Multi-Site RBAC"}</text>
+    </g>
+  </g>
+
+  <!-- ================= LEFT PANEL: FACELIFTED FLUTTER MOBILE PHONE ================= -->
+  <g filter="url(#cardShadow)" transform="translate(105, 42)">
+    <!-- Phone Outer Bezel -->
+    <rect width="318" height="592" rx="44" fill="#1e293b"/>
+    <rect x="9" y="9" width="300" height="574" rx="36" fill="#f4f8f7"/>
+
+    <!-- Curved Botanical Emerald-Jade Hero Header -->
+    <path d="M9,45 Q9,9 45,9 L273,9 Q309,9 309,45 L309,184 Q309,212 281,212 L37,212 Q9,212 9,184 Z" fill="url(#jadeHeader)"/>
+
+    <!-- Dynamic Island -->
+    <rect x="119" y="18" width="80" height="16" rx="8" fill="#0f172a"/>
+    <text x="32" y="30" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff">09:41</text>
+
+    <!-- AppBar Row -->
+    <rect x="24" y="48" width="34" height="34" rx="10" fill="#ffffff" fill-opacity="0.16"/>
+    <line x1="33" y1="60" x2="49" y2="60" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <line x1="33" y1="65" x2="49" y2="65" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <line x1="33" y1="70" x2="44" y2="70" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <text x="68" y="70" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#ffffff">AquaSmart Mobile</text>
+    <rect x="242" y="54" width="52" height="22" rx="11" fill="#ffffff" fill-opacity="0.16"/>
+    <circle cx="254" cy="65" r="3.5" fill="#34d399"/>
+    <text x="262" y="69" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="700" fill="#ffffff">Aktif</text>
+
+    <!-- Embedded Glass Profile Card -->
+    <rect x="24" y="96" width="270" height="68" rx="18" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="35" y="109" width="42" height="42" rx="13" fill="#ffffff"/>
+    <text x="56" y="135" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="15" font-weight="800" fill="#0b4f3f">AN</text>
+    <text x="88" y="126" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">Teknisi Tambak</text>
+    <text x="88" y="145" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="500" fill="#ccfbf1">📍 Blok Delta Sidoarjo</text>
+    <rect x="225" y="117" width="58" height="24" rx="9" fill="#ffffff"/>
+    <text x="254" y="133" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="800" fill="#0b4f3f">Level T</text>
+
+    <!-- Section Header -->
+    <text x="26" y="238" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Daftar Petak Tugas Anda</text>
+    <text x="26" y="254" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#64748b">Ketuk kartu petak untuk input kualitas air &amp; NADPS</text>
+
+    <!-- Pond Grid 2x2 (Facelifted Cards) -->
+    <!-- Card 1: Petak A1 -->
+    <g filter="url(#softShadow)" transform="translate(24, 268)">
+      <rect width="129" height="122" rx="18" fill="#ffffff" stroke="#dceae6" stroke-width="1.2"/>
+      <rect x="12" y="12" width="34" height="34" rx="11" fill="#e6f6f4"/>
+      <text x="29" y="34" text-anchor="middle" font-size="15">🌊</text>
+      <rect x="66" y="15" width="52" height="20" rx="10" fill="#fef3c7"/>
+      <text x="92" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#d97706">Siklus 3</text>
+      <text x="12" y="67" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Petak A1</text>
+      <circle cx="16" cy="80" r="3" fill="#10b981"/>
+      <text x="24" y="83" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="500" fill="#64748b">DOC 64 Hari</text>
+      <rect x="10" y="93" width="109" height="21" rx="8" fill="#f4f8f7"/>
+      <text x="18" y="107" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0b4f3f">Kelola Petak</text>
+      <text x="106" y="107" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="800" fill="#0f766e">›</text>
+    </g>
+
+    <!-- Card 2: Petak A2 -->
+    <g filter="url(#softShadow)" transform="translate(165, 268)">
+      <rect width="129" height="122" rx="18" fill="#ffffff" stroke="#dceae6" stroke-width="1.2"/>
+      <rect x="12" y="12" width="34" height="34" rx="11" fill="#e6f6f4"/>
+      <text x="29" y="34" text-anchor="middle" font-size="15">🌊</text>
+      <rect x="66" y="15" width="52" height="20" rx="10" fill="#fef3c7"/>
+      <text x="92" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#d97706">Siklus 3</text>
+      <text x="12" y="67" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Petak A2</text>
+      <circle cx="16" cy="80" r="3" fill="#10b981"/>
+      <text x="24" y="83" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="500" fill="#64748b">DOC 64 Hari</text>
+      <rect x="10" y="93" width="109" height="21" rx="8" fill="#f4f8f7"/>
+      <text x="18" y="107" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0b4f3f">Kelola Petak</text>
+      <text x="106" y="107" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="800" fill="#0f766e">›</text>
+    </g>
+
+    <!-- Card 3: Petak B1 -->
+    <g filter="url(#softShadow)" transform="translate(24, 402)">
+      <rect width="129" height="114" rx="18" fill="#ffffff" stroke="#dceae6" stroke-width="1.2"/>
+      <rect x="12" y="12" width="34" height="34" rx="11" fill="#e6f6f4"/>
+      <text x="29" y="34" text-anchor="middle" font-size="15">🌊</text>
+      <rect x="66" y="15" width="52" height="20" rx="10" fill="#fef3c7"/>
+      <text x="92" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#d97706">Siklus 2</text>
+      <text x="12" y="65" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Petak B1</text>
+      <circle cx="16" cy="78" r="3" fill="#10b981"/>
+      <text x="24" y="81" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="500" fill="#64748b">DOC 48 Hari</text>
+      <rect x="10" y="88" width="109" height="19" rx="8" fill="#f4f8f7"/>
+      <text x="18" y="101" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0b4f3f">Kelola Petak</text>
+    </g>
+
+    <!-- Card 4: Petak B2 -->
+    <g filter="url(#softShadow)" transform="translate(165, 402)">
+      <rect width="129" height="114" rx="18" fill="#ffffff" stroke="#dceae6" stroke-width="1.2"/>
+      <rect x="12" y="12" width="34" height="34" rx="11" fill="#e6f6f4"/>
+      <text x="29" y="34" text-anchor="middle" font-size="15">🌊</text>
+      <rect x="66" y="15" width="52" height="20" rx="10" fill="#fef3c7"/>
+      <text x="92" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#d97706">Siklus 2</text>
+      <text x="12" y="65" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Petak B2</text>
+      <circle cx="16" cy="78" r="3" fill="#10b981"/>
+      <text x="24" y="81" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="500" fill="#64748b">DOC 48 Hari</text>
+      <rect x="10" y="88" width="109" height="19" rx="8" fill="#f4f8f7"/>
+      <text x="18" y="101" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#0b4f3f">Kelola Petak</text>
+    </g>
+
+    <!-- Modern White Pill Bottom Navigation Bar (Laporan | Beranda | Profil) -->
+    <path d="M9,546 Q9,528 27,528 L291,528 Q309,528 309,546 L309,552 Q309,583 278,583 L40,583 Q9,583 9,552 Z" fill="#ffffff" stroke="#dceae6"/>
+    <text x="58" y="560" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#64748b">Laporan</text>
+    <rect x="114" y="538" width="90" height="32" rx="16" fill="#e6f6f4"/>
+    <text x="159" y="558" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="800" fill="#0b4f3f">● Beranda</text>
+    <text x="258" y="560" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#64748b">Profil</text>
+  </g>
+</svg>
